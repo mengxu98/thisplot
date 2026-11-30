@@ -19,8 +19,6 @@ Imports:
     cli,
     dendextend,
     dplyr,
-    ggforce,
-    geomtextpath,
     ggrepel,
     ggnewscale,
     ggplot2 (>= 4.0.0),
@@ -37,12 +35,13 @@ Imports:
     thisutils (>= 0.5.4),
     utils
 Suggests:
-    concaveman,
     circlize,
     ComplexHeatmap,
+    geomtextpath,
     forcats,
     ggalluvial,
     ggExtra,
+    ggforce (>= 0.5.0),
     ggpointdensity,
     ggrastr,
     ggupset,
