@@ -1001,7 +1001,9 @@ StatPlot <- function(
               })
             )
             if (!is.null(path_df) && nrow(path_df) > 0) {
-              textpath_layer <- geomtextpath::geom_textpath(
+              check_r("geomtextpath", strict = TRUE, verbose = FALSE)
+              geom_textpath <- thisutils::get_namespace_fun("geomtextpath", "geom_textpath")
+              textpath_layer <- geom_textpath(
                 aes(x = x, y = y, label = label, group = group),
                 data = path_df,
                 inherit.aes = FALSE,
