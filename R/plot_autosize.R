@@ -72,6 +72,28 @@ plot_autosize <- function(
     !(is.numeric(base_size) && length(base_size) == 1 && is.finite(base_size) && base_size > 0)) {
     thisutils::log_message("`base_size` must be `\"auto\"`, `NULL`, or a positive point size.", message_type = "error")
   }
+  active_device <- grDevices::dev.cur()
+  measurement_device <- NULL
+  measurement_file <- NULL
+  on.exit({
+    if (!is.null(measurement_device) && measurement_device %in% grDevices::dev.list()) {
+      grDevices::dev.off(measurement_device)
+    }
+    if (!is.null(measurement_file)) unlink(measurement_file)
+    if (active_device %in% grDevices::dev.list()) grDevices::dev.set(active_device)
+  }, add = TRUE)
+  if (active_device == 1L) {
+    grDevices::pdf(NULL)
+  } else {
+    device_size <- grDevices::dev.size("in")
+    if (identical(names(active_device), "pdf") || !capabilities("cairo")) {
+      grDevices::pdf(NULL, width = device_size[[1L]], height = device_size[[2L]])
+    } else {
+      measurement_file <- tempfile(fileext = ".pdf")
+      grDevices::cairo_pdf(measurement_file, width = device_size[[1L]], height = device_size[[2L]])
+    }
+  }
+  measurement_device <- grDevices::dev.cur()
   text_base_pt <- autosize_resolve_text_base(x, base_size)
   if (is.finite(text_base_pt)) {
     x <- autosize_harmonize_text(x, text_base_pt)
@@ -80,11 +102,6 @@ plot_autosize <- function(
     x <- autosize_label_text(x, panel_width, units, text_base_pt)
   }
   x <- autosize_unclip_wrapped(x)
-  opened_device <- grDevices::dev.cur() == 1L
-  if (opened_device) {
-    grDevices::pdf(NULL)
-    on.exit(grDevices::dev.off(), add = TRUE)
-  }
 
   text_scale <- c(width = 1, height = 1)
   if (autosize_is_wrapped(x)) {
