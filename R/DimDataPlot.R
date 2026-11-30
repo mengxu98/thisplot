@@ -280,9 +280,6 @@ DimDataPlot <- function(
 
   mark_layers <- NULL
   if (isTRUE(add_mark)) {
-    if (identical(mark_type, "hull")) {
-      check_r("concaveman", strict = TRUE, verbose = FALSE)
-    }
     if (identical(mark_type, "ellipse")) {
       mark_layers <- list(
         ggplot2::stat_ellipse(
@@ -317,11 +314,18 @@ DimDataPlot <- function(
         )
       )
     } else {
-      mark_fun <- switch(
-        EXPR = mark_type,
-        "hull" = ggforce::geom_mark_hull,
-        "rect" = ggforce::geom_mark_rect,
-        "circle" = ggforce::geom_mark_circle
+      check_r("ggforce", strict = TRUE, verbose = FALSE)
+      if (package_version(getNamespaceVersion("ggforce")) < "0.5.0") {
+        stop("Group marks require ggforce >= 0.5.0. Update ggforce and restart R.", call. = FALSE)
+      }
+      mark_fun <- thisutils::get_namespace_fun(
+        "ggforce",
+        switch(
+          EXPR = mark_type,
+          "hull" = "geom_mark_hull",
+          "rect" = "geom_mark_rect",
+          "circle" = "geom_mark_circle"
+        )
       )
       mark_layers <- list(
         do.call(
