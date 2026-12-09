@@ -413,7 +413,8 @@ cluster_within_group2 <- function(mat, factor) {
 #' p + g
 normalize_drawable <- function(obj) {
   x <- obj
-  while (is.list(x) && length(x) > 0) {
+  while (is.list(x) && length(x) > 0 &&
+         !inherits(x, c("grob", "ggplot", "patchwork"))) {
     x <- x[[1]]
   }
   if (is.null(x)) {
