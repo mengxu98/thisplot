@@ -905,6 +905,17 @@ autosize_aspect_size <- function(plot, panel_width, margin, units) {
 
 autosize_wrapped_size <- function(plot, panel_width, panel_height, margin, units) {
   grob <- attr(plot, "grobs")$full
+  if (inherits(grob, "gtable") && length(grob$widths) && length(grob$heights)) {
+    absolute <- c("mm", "cm", "inches", "points", "picas", "bigpts", "dida", "cicero", "scaledpts")
+    if (all(grid::unitType(grob$widths) %in% absolute) &&
+        all(grid::unitType(grob$heights) %in% absolute)) {
+      width <- grid::convertWidth(sum(grob$widths), units, valueOnly = TRUE)
+      height <- grid::convertHeight(sum(grob$heights), units, valueOnly = TRUE)
+      if (is.finite(width) && width > 0 && is.finite(height) && height > 0) {
+        return(c(width = max(width, panel_width), height = max(height, panel_height)) + 2 * margin)
+      }
+    }
+  }
   if (is.null(grob) || is.null(grob$children)) {
     return(c(width = panel_width, height = panel_height))
   }
