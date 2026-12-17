@@ -148,8 +148,9 @@ Default is <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
-<dd><p>Whether to print the message.
-Default is <code>TRUE</code>.</p></dd>
+<dd><p>Whether to print formatted output. If <code>NULL</code>, uses
+<code>options(log_message.verbose)</code> or <code>TRUE</code> when that option is unset.
+Warnings still signal and errors still stop when <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

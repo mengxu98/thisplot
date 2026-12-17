@@ -42,18 +42,21 @@
 <h2 class="pkg-version" data-toc-text="development version" id="thisplot-development-version">thisplot (development version)<a class="anchor" aria-label="anchor" href="#thisplot-development-version"></a></h2>
 <ul><li>
 <strong>feat</strong>:
-<ul><li>Add <code><a href="../reference/annotation_raster_background.html">annotation_raster_background()</a></code> for white-blended images in data coordinates and <code><a href="../reference/geom_round_rect.html">geom_round_rect()</a></code> for rounded rectangles.</li>
+<ul><li>Add <code><a href="../reference/theme_capped.html">theme_capped()</a></code> for publication plots with slate tokens, automatic <code><a href="https://rdrr.io/r/base/pretty.html" class="external-link">pretty()</a></code> range-enclosing breaks, and scale-aware capped continuous axes (keeping discrete axes full-length or optionally hidden), <code><a href="../reference/style_patchwork.html">style_patchwork()</a></code> for multi-panel layout defaults (bold lowercase tags, compact shared legends, and journal size presets), and <code><a href="../reference/save_figure.html">save_figure()</a></code> for one-step 300 DPI PNG and Cairo-embedded vector PDF export.</li>
+<li>Add <code><a href="../reference/annotation_raster_background.html">annotation_raster_background()</a></code> for white-blended images in data coordinates and <code><a href="../reference/geom_round_rect.html">geom_round_rect()</a></code> for rounded rectangles.</li>
 <li>Add <code><a href="../reference/scatter_layers.html">scatter_layers()</a></code>, <code><a href="../reference/plot_scatter3d.html">plot_scatter3d()</a></code>, and <code><a href="../reference/streamline_layers.html">streamline_layers()</a></code> for reusable scatter layers, interactive 3D scatter plots, and streamlines.</li>
 <li>Add <code><a href="../reference/contrast_text.html">contrast_text()</a></code> for black or white text over transparent fills.</li>
 </ul></li>
 <li>
 <strong>fix</strong>:
-<ul><li>Fix the missing <code>rowwise()</code> error in <code><a href="../reference/geom_sankey_bump.html">geom_sankey_bump()</a></code>.</li>
+<ul><li>Use <code>"snpc"</code> units and a thinner default line width (<code>lwd = 1</code>) for coordinate arrows in <code><a href="../reference/theme_blank.html">theme_blank()</a></code> so x- and y-axis arrows stay equal in length across non-square aspect ratios, and expose <code>lwd</code>, <code>arrow_length</code>, and <code>line_color</code>.</li>
+<li>Fix the missing <code>rowwise()</code> error in <code><a href="../reference/geom_sankey_bump.html">geom_sankey_bump()</a></code>.</li>
 <li>Restore the caller’s random-number state after seeded plots, including on error, and retain variables used in arithmetic mappings and facet expressions.</li>
 </ul></li>
 <li>
 <strong>compatibility</strong>:
 <ul><li>Rename <code>get_chinese_palettes()</code> to <code><a href="../reference/chinese_palettes.html">chinese_palettes()</a></code>.</li>
+<li>Standardize exported function names to <code>snake_case</code>: <code>DimDataPlot()</code> -&gt; <code><a href="../reference/plot_dim_data.html">plot_dim_data()</a></code>, <code>GraphPlot()</code> -&gt; <code><a href="../reference/plot_graph.html">plot_graph()</a></code>, <code>NetworkPlot()</code> -&gt; <code><a href="../reference/plot_network.html">plot_network()</a></code>, <code>StatPlot()</code> -&gt; <code><a href="../reference/plot_stat.html">plot_stat()</a></code>, <code>Blend2Color()</code> -&gt; <code><a href="../reference/blend_two_colors.html">blend_two_colors()</a></code>, <code>BlendRGBList()</code> -&gt; <code><a href="../reference/blend_rgb_list.html">blend_rgb_list()</a></code>, <code>RGBA2RGB()</code> -&gt; <code><a href="../reference/rgba_to_rgb.html">rgba_to_rgb()</a></code>, <code>adjcolors()</code> -&gt; <code><a href="../reference/adjust_colors.html">adjust_colors()</a></code>, <code>blendcolors()</code> -&gt; <code><a href="../reference/blend_colors.html">blend_colors()</a></code>, <code>adjustlayout()</code> -&gt; <code><a href="../reference/adjust_layout.html">adjust_layout()</a></code>, <code>extractgrobs()</code> -&gt; <code><a href="../reference/extract_grobs.html">extract_grobs()</a></code>, and <code>segements_df()</code> -&gt; <code><a href="../reference/segments_df.html">segments_df()</a></code>.</li>
 <li>Move <code>...</code> to the end of function signatures. Use <code>palettes = NULL</code> for unrestricted <code><a href="../reference/get_colors.html">get_colors()</a></code> searches and <code>value = NULL</code> for unweighted <code><a href="../reference/make_long.html">make_long()</a></code> selections.</li>
 <li>Import <code>dplyr</code> and declare the GitHub source for <code>thisutils</code> (&gt;= 0.5.4). Install optional dependencies on first use and give an install hint on failure.</li>
 </ul></li>
@@ -66,11 +69,11 @@
 </ul></li>
 <li>
 <strong>feat</strong>:
-<ul><li>Add <code><a href="../reference/NetworkPlot.html">NetworkPlot()</a></code> for styled node and edge plots with igraph layouts (<code>fr</code>, <code>kk</code>, <code>circle</code>) or supplied coordinates. Keep the strongest duplicate edge and drop self-loops.</li>
+<ul><li>Add <code>NetworkPlot()</code> for styled node and edge plots with igraph layouts (<code>fr</code>, <code>kk</code>, <code>circle</code>) or supplied coordinates. Keep the strongest duplicate edge and drop self-loops.</li>
 <li>Add <code><a href="../reference/rasterise_plot.html">rasterise_plot()</a></code> for 300 dpi rasterisation of point and line layers in <code>ggplot</code> and <code>patchwork</code> objects without X11.</li>
 <li>Add <code><a href="../reference/plot_scatter.html">plot_scatter()</a></code> and <code><a href="../reference/plot_histogram.html">plot_histogram()</a></code> using <code><a href="../reference/theme_this.html">theme_this()</a></code> and thisplot palettes. Correlation annotation no longer depends on <code>ggpubr</code>; point density and marginal plots remain optional.</li>
 <li>
-<code><a href="../reference/StatPlot.html">StatPlot()</a></code> value bars can show numeric labels through <code>label = TRUE</code>.</li>
+<code>StatPlot()</code> value bars can show numeric labels through <code>label = TRUE</code>.</li>
 <li>Extend <code><a href="../reference/get_colors.html">get_colors()</a></code> to return level-to-colour mappings for <code>ggplot</code> and <code>patchwork</code>, and colours with Chinese names for <code>gtable</code>, <code>grob</code>, <code>gList</code>, <code><a href="https://rdrr.io/pkg/ComplexHeatmap/man/Heatmap.html" class="external-link">ComplexHeatmap::Heatmap</a></code>, <code>pheatmap</code>, and <code>trellis</code>. Report unsupported object types clearly.</li>
 <li>Add <code><a href="../reference/print_colored_table.html">print_colored_table()</a></code> for ANSI-coloured data frames, with column colouring by default, optional row colouring, and plain headers.</li>
 <li>Add <code><a href="../reference/invert_svg.html">invert_svg()</a></code> and <code><a href="../reference/invert_png.html">invert_png()</a></code> for dark-mode figures. SVG inversion supports <code><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb()</a></code> colours and includes embedded PNGs by default (<code>invert_raster = FALSE</code> to skip them).</li>
@@ -114,9 +117,9 @@
 <ul><li>
 <strong>feat</strong>:
 <ul><li>
-<code><a href="../reference/StatPlot.html">StatPlot()</a></code>: Added direct x-axis label rotation control via <code>x_text_angle</code>.</li>
+<code>StatPlot()</code>: Added direct x-axis label rotation control via <code>x_text_angle</code>.</li>
 <li>
-<code><a href="../reference/StatPlot.html">StatPlot()</a></code>: Major panel grid settings now consistently control percent trend plots.</li>
+<code>StatPlot()</code>: Major panel grid settings now consistently control percent trend plots.</li>
 </ul></li>
 <li>
 <strong>docs</strong>:
@@ -127,15 +130,15 @@
 <h2 class="pkg-version" data-toc-text="0.3.9" id="thisplot-039">thisplot 0.3.9<a class="anchor" aria-label="anchor" href="#thisplot-039"></a></h2>
 <ul><li>
 <strong>feat</strong>:
-<ul><li>Add <code><a href="../reference/DimDataPlot.html">DimDataPlot()</a></code> for supplied 2D coordinates, with grouping, splitting, and optional labels and group marks.</li>
+<ul><li>Add <code>DimDataPlot()</code> for supplied 2D coordinates, with grouping, splitting, and optional labels and group marks.</li>
 <li>
-<code><a href="../reference/StatPlot.html">StatPlot()</a></code>: Added configurable major panel grid lines via <code>grid_major</code>, <code>grid_major_colour</code>, <code>grid_major_linetype</code>, and <code>grid_major_linewidth</code>.</li>
+<code>StatPlot()</code>: Added configurable major panel grid lines via <code>grid_major</code>, <code>grid_major_colour</code>, <code>grid_major_linetype</code>, and <code>grid_major_linewidth</code>.</li>
 <li>
-<code><a href="../reference/StatPlot.html">StatPlot()</a></code>: Added optional <code>venn_engine = "venny"</code> support for more flexible 2-4 set Venn diagrams while keeping <code>ggVennDiagram</code> as the default.</li>
+<code>StatPlot()</code>: Added optional <code>venn_engine = "venny"</code> support for more flexible 2-4 set Venn diagrams while keeping <code>ggVennDiagram</code> as the default.</li>
 </ul></li>
 <li>
 <strong>docs</strong>:
-<ul><li>Document <code><a href="../reference/DimDataPlot.html">DimDataPlot()</a></code> and the new <code><a href="../reference/StatPlot.html">StatPlot()</a></code> options, with examples for <code><a href="../reference/DimDataPlot.html">DimDataPlot()</a></code> and the <code>venny</code> backend.</li>
+<ul><li>Document <code>DimDataPlot()</code> and the new <code>StatPlot()</code> options, with examples for <code>DimDataPlot()</code> and the <code>venny</code> backend.</li>
 </ul></li>
 </ul></div>
     <div class="section level2">
@@ -169,7 +172,7 @@
 <ul><li>
 <strong>feat</strong>:
 <ul><li>
-<code><a href="../reference/GraphPlot.html">GraphPlot()</a></code>: New function for graph visualization with node/edge layers, optional transition arrows, highlighting, labels, palettes, and theme customization.</li>
+<code>GraphPlot()</code>: New function for graph visualization with node/edge layers, optional transition arrows, highlighting, labels, palettes, and theme customization.</li>
 <li>
 <code><a href="../reference/compute_velocity_on_grid.html">compute_velocity_on_grid()</a></code>: New function to compute smoothed velocity vectors on an embedding grid, with optional adjustment for stream-style visualization.</li>
 <li>
@@ -191,7 +194,7 @@
 <ul><li>
 <strong>feat</strong>:
 <ul><li>
-<code><a href="../reference/StatPlot.html">StatPlot()</a></code>: Optimized venn plot rendering by using <code>coord_fixed(ratio = 1, clip = "off")</code>.</li>
+<code>StatPlot()</code>: Optimized venn plot rendering by using <code>coord_fixed(ratio = 1, clip = "off")</code>.</li>
 <li>Heatmap functions:
 <ul><li><code><a href="../reference/annotation_block_fill_graphics.html">annotation_block_fill_graphics()</a></code></li>
 <li><code><a href="../reference/annotation_block_graphics.html">annotation_block_graphics()</a></code></li>
@@ -230,11 +233,11 @@
 <h2 class="pkg-version" data-toc-text="0.3.4" id="thisplot-034">thisplot 0.3.4<a class="anchor" aria-label="anchor" href="#thisplot-034"></a></h2>
 <ul><li>
 <strong>feat</strong>:
-<ul><li>Add <code><a href="../reference/StatPlot.html">StatPlot()</a></code> for statistical plots including bars, trends, Sankey diagrams, Venn diagrams, and UpSet plots, with grouping and splitting.</li>
+<ul><li>Add <code>StatPlot()</code> for statistical plots including bars, trends, Sankey diagrams, Venn diagrams, and UpSet plots, with grouping and splitting.</li>
 </ul></li>
 <li>
 <strong>docs</strong>:
-<ul><li>Document <code><a href="../reference/StatPlot.html">StatPlot()</a></code> arguments and use generic data in examples.</li>
+<ul><li>Document <code>StatPlot()</code> arguments and use generic data in examples.</li>
 </ul></li>
 </ul></div>
     <div class="section level2">
