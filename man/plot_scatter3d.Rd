@@ -69,26 +69,6 @@ its layout with \code{\link[plotly:layout]{plotly::layout()}}.
 \description{
 Draw interactive three-dimensional points with optional highlights.
 }
-\examples{
-points <- data.frame(
-  x = c(0, 1, 2, 0, 1, 2),
-  y = c(0, 0.5, 0, 1, 1.5, 1),
-  z = c(0, 0.5, 1, 1.5, 2, 2.5),
-  group = factor(rep(c("A", "B"), each = 3)),
-  value = seq_len(6)
-)
-plot_scatter3d(
-  points,
-  color = points$group,
-  colors = palette_colors(x = c("A", "B"), palette = "Chinese")
-)
-plot_scatter3d(
-  points,
-  marker = list(color = points$value, size = 3, showscale = TRUE),
-  highlight = points[c(1, 5), ],
-  title = "Continuous values with highlighted observations"
-)
-}
 \seealso{
-\code{\link[=plot_scatter]{plot_scatter()}}, \code{\link[=DimDataPlot]{DimDataPlot()}}
+\code{\link[=plot_scatter]{plot_scatter()}}, \code{\link[=plot_dim_data]{plot_dim_data()}}
 }

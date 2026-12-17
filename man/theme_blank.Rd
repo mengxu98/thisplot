@@ -11,21 +11,35 @@ theme_blank(
   xlab = "",
   ylab = "",
   lab_size = 12,
+  lwd = 1,
+  arrow_length = 0.025,
+  line_color = "black",
   ...
 )
 }
 \arguments{
 \item{add_coord}{Whether to add coordinate arrows. Default is \code{TRUE}.}
 
-\item{xlen_npc}{The length of the x-axis arrow in "npc".}
+\item{xlen_npc}{The length of the x-axis arrow in \code{"snpc"} (square normalized
+parent coordinates, scaled by the shorter panel dimension so equal
+\code{xlen_npc} and \code{ylen_npc} always draw equal-length axes regardless of
+aspect ratio). Default is \code{0.15}.}
 
-\item{ylen_npc}{The length of the y-axis arrow in "npc".}
+\item{ylen_npc}{The length of the y-axis arrow in \code{"snpc"}. Default is \code{0.15}.}
 
 \item{xlab}{The label of the x-axis.}
 
 \item{ylab}{The label of the y-axis.}
 
-\item{lab_size}{The size of the axis labels.}
+\item{lab_size}{The size of the axis labels. Default is \code{12}.}
+
+\item{lwd}{Line width of the coordinate axes in grid \code{lwd} units.
+Default is \code{1}.}
+
+\item{arrow_length}{Length of the coordinate arrow heads in \code{"snpc"}.
+Default is \code{0.025}.}
+
+\item{line_color}{Colour of the coordinate axes. Default is \code{"black"}.}
 
 \item{...}{Arguments passed to other functions.}
 }
@@ -43,5 +57,5 @@ library(ggplot2)
 p <- ggplot(mtcars, aes(x = wt, y = mpg, colour = factor(cyl))) +
   geom_point()
 p + theme_blank()
-p + theme_blank(xlab = "x-axis", ylab = "y-axis", lab_size = 16)
+p + theme_blank(xlab = "x-axis", ylab = "y-axis")
 }

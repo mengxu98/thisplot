@@ -16,7 +16,9 @@
 #' @md
 heatmap_border_spec <- function(border = NULL, palcolor = "black", size = 1) {
   enabled <- !is.null(border) && !isFALSE(border)
-  color <- if (is.character(border) && length(border) > 0L && nzchar(border[[1]])) {
+  color <- if (
+    is.character(border) && length(border) > 0L && nzchar(border[[1]])
+  ) {
     border[[1]]
   } else if (is.null(palcolor)) {
     "black"

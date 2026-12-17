@@ -34,7 +34,7 @@ invert_svg <- function(
 ) {
   if (!file.exists(path)) {
     log_message(
-      "Input file {.file {path}} does not exist.",
+      "Input file {.file {path}} does not exist",
       message_type = "error"
     )
   }
@@ -48,13 +48,16 @@ invert_svg <- function(
 
   if (identical(svg, inverted)) {
     log_message(
-      "No colour or raster was found in {.file {path}}; the output is unchanged. Colours written as names, for instance {.val {fill=\"black\"}}, are not inverted.",
+      "No colour or raster was found in {.file {path}}; the output is unchanged; colours written as names, for instance {.val {fill=\"black\"}}, are not inverted",
       message_type = "warning"
     )
   }
 
   if (!is.null(default_fill)) {
-    root <- regmatches(inverted, regexpr("<svg\\b[^>]*>", inverted, perl = TRUE))
+    root <- regmatches(
+      inverted,
+      regexpr("<svg\\b[^>]*>", inverted, perl = TRUE)
+    )
     if (length(root) == 1L && !grepl("fill=", root)) {
       inverted <- sub(
         "<svg\\b",
@@ -82,7 +85,7 @@ invert_svg <- function(
   close(con)
   if (!quiet) {
     log_message(
-      "Wrote {.file {output}}.",
+      "Wrote {.file {output}}",
       message_type = "success"
     )
   }
@@ -104,7 +107,11 @@ invert_svg_colour <- function(svg) {
       vapply(
         regmatches(text, matches)[[1]],
         function(one) {
-          if (substring(one, 1L, 1L) == "#") invert_hex(one) else invert_rgb(one)
+          if (substring(one, 1L, 1L) == "#") {
+            invert_hex(one)
+          } else {
+            invert_rgb(one)
+          }
         },
         character(1),
         USE.NAMES = FALSE
@@ -116,13 +123,22 @@ invert_svg_colour <- function(svg) {
     gap <- "(?:\\s|/\\*(?s:.*?)\\*/)*"
     declarations <- gregexpr(
       paste0(
-        "(?:^|[;{])", gap, "[[:alnum:]_-]+", gap, ":", gap,
+        "(?:^|[;{])",
+        gap,
+        "[[:alnum:]_-]+",
+        gap,
+        ":",
+        gap,
         "(?:/\\*(?s:.*?)\\*/|(?i:url)\\([^)]*\\)|[^;}\"'])+"
       ),
       css,
       perl = TRUE
     )
-    regmatches(css, declarations) <- list(vapply(regmatches(css, declarations)[[1]], invert, character(1)))
+    regmatches(css, declarations) <- list(vapply(
+      regmatches(css, declarations)[[1]],
+      invert,
+      character(1)
+    ))
     css
   }
   skipped <- "<!--(?s:.*?)-->(*SKIP)(*F)|<!\\[CDATA\\[(?s:.*?)\\]\\]>(*SKIP)(*F)|"
@@ -134,41 +150,74 @@ invert_svg_colour <- function(svg) {
     svg,
     perl = TRUE
   )
-  regmatches(svg, tags) <- list(vapply(regmatches(svg, tags)[[1]], function(tag) {
-    attributes <- gregexpr(
-      "[[:alpha:]_:][[:alnum:]_.:-]*\\s*=\\s*(?:\"[^\"]*\"|'[^']*')",
-      tag,
-      perl = TRUE
-    )
-    attribute_list <- regmatches(tag, attributes)[[1]]
-    color_attributes <- c("fill", "stroke", "color", "stop-color", "flood-color", "lighting-color")
-    tag_name <- sub("^<([^[:space:]/>]+)(?s:.*)$", "\\1", tag, perl = TRUE)
-    tag_name <- sub("^.*:", "", tag_name)
-    target <- attribute_list[grepl("^attributeName\\s*=", attribute_list)]
-    target <- gsub("^[^=]*=\\s*['\"]|['\"]$", "", target, perl = TRUE)
-    if (tag_name %in% c("animate", "animateColor", "set") &&
-      length(target) == 1L && target %in% color_attributes) {
-      color_attributes <- c(color_attributes, "from", "to", "by", "values")
-    }
-    regmatches(tag, attributes) <- list(vapply(attribute_list, function(attribute) {
-      name <- sub("\\s*=(?s:.*)$", "", attribute, perl = TRUE)
-      if (name %in% color_attributes) {
-        return(invert(attribute))
+  regmatches(svg, tags) <- list(vapply(
+    regmatches(svg, tags)[[1]],
+    function(tag) {
+      attributes <- gregexpr(
+        "[[:alpha:]_:][[:alnum:]_.:-]*\\s*=\\s*(?:\"[^\"]*\"|'[^']*')",
+        tag,
+        perl = TRUE
+      )
+      attribute_list <- regmatches(tag, attributes)[[1]]
+      color_attributes <- c(
+        "fill",
+        "stroke",
+        "color",
+        "stop-color",
+        "flood-color",
+        "lighting-color"
+      )
+      tag_name <- sub("^<([^[:space:]/>]+)(?s:.*)$", "\\1", tag, perl = TRUE)
+      tag_name <- sub("^.*:", "", tag_name)
+      target <- attribute_list[grepl("^attributeName\\s*=", attribute_list)]
+      target <- gsub("^[^=]*=\\s*['\"]|['\"]$", "", target, perl = TRUE)
+      if (
+        tag_name %in%
+          c("animate", "animateColor", "set") &&
+          length(target) == 1L &&
+          target %in% color_attributes
+      ) {
+        color_attributes <- c(color_attributes, "from", "to", "by", "values")
       }
-      if (identical(name, "style")) {
-        value <- regexpr("^[^=]*=\\s*['\"]\\K(?s:.*)(?=['\"]$)", attribute, perl = TRUE)
-        regmatches(attribute, value) <- invert_css(regmatches(attribute, value))
-      }
-      attribute
-    }, character(1)))
-    tag
-  }, character(1)))
+      regmatches(tag, attributes) <- list(vapply(
+        attribute_list,
+        function(attribute) {
+          name <- sub("\\s*=(?s:.*)$", "", attribute, perl = TRUE)
+          if (name %in% color_attributes) {
+            return(invert(attribute))
+          }
+          if (identical(name, "style")) {
+            value <- regexpr(
+              "^[^=]*=\\s*['\"]\\K(?s:.*)(?=['\"]$)",
+              attribute,
+              perl = TRUE
+            )
+            regmatches(attribute, value) <- invert_css(regmatches(
+              attribute,
+              value
+            ))
+          }
+          attribute
+        },
+        character(1)
+      ))
+      tag
+    },
+    character(1)
+  ))
   styles <- gregexpr(
-    paste0(skipped, "<style\\b(?:\"[^\"]*\"|'[^']*'|[^'\">])*>\\K(?s:.*?)(?=</style\\s*>)"),
+    paste0(
+      skipped,
+      "<style\\b(?:\"[^\"]*\"|'[^']*'|[^'\">])*>\\K(?s:.*?)(?=</style\\s*>)"
+    ),
     svg,
     perl = TRUE
   )
-  regmatches(svg, styles) <- list(vapply(regmatches(svg, styles)[[1]], invert_css, character(1)))
+  regmatches(svg, styles) <- list(vapply(
+    regmatches(svg, styles)[[1]],
+    invert_css,
+    character(1)
+  ))
   svg
 }
 
@@ -214,7 +263,7 @@ invert_svg_raster <- function(svg) {
   mimes <- sub("^data:image/", "", sub(";base64,$", "", mimes))
   if (any(tolower(mimes) != "png")) {
     log_message(
-      "Embedded {.val {unique(mimes[tolower(mimes) != 'png'])}} raster is left untouched; only PNG payloads can be inverted.",
+      "Embedded {.val {unique(mimes[tolower(mimes) != 'png'])}} raster is left untouched; only PNG payloads can be inverted",
       message_type = "warning"
     )
   }
@@ -252,14 +301,14 @@ base64_decode <- function(x) {
   values <- match(utf8ToInt(payload), b64_codes) - 1L
   if (anyNA(values)) {
     log_message(
-      "Embedded image payload is not valid base64.",
+      "Embedded image payload is not valid base64",
       message_type = "error"
     )
   }
   remainder <- length(values) %% 4L
   if (remainder == 1L) {
     log_message(
-      "Embedded image payload is not valid base64.",
+      "Embedded image payload is not valid base64",
       message_type = "error"
     )
   }
@@ -290,7 +339,10 @@ base64_encode <- function(x) {
 
   encoded <- intToUtf8(b64_codes[as.vector(values) + 1L])
   if (pad > 0L) {
-    encoded <- paste0(substr(encoded, 1L, nchar(encoded) - pad), strrep("=", pad))
+    encoded <- paste0(
+      substr(encoded, 1L, nchar(encoded) - pad),
+      strrep("=", pad)
+    )
   }
   encoded
 }

@@ -13,7 +13,7 @@ template:
 
 navbar:
   structure:
-    left:  [articles, reference, tutorials, news]
+    left:  [reference, news]
     right: [search, github, mengxu, lightswitch]
 
   components:
@@ -49,30 +49,34 @@ reference:
 
 - subtitle: "Statistic plot"
 - contents:
-  - StatPlot
+  - plot_stat
   - plot_histogram
   - plot_scatter
 
 - subtitle: "Dimensional plot"
 - contents:
-  - DimDataPlot
+  - plot_dim_data
   - scatter_layers
   - plot_scatter3d
 
 - subtitle: "Graph and network plot"
 - contents:
-  - GraphPlot
-  - NetworkPlot
+  - plot_graph
+  - plot_network
 
 - subtitle: "Sankey and alluvial"
 - contents:
   - make_long
   - geom_sankey
   - geom_sankey_label
+  - geom_sankey_text
   - geom_sankey_bump
   - theme_sankey
+  - theme_sankey_bump
   - geom_alluvial
   - geom_alluvial_label
+  - geom_alluvial_text
+  - theme_alluvial
 
 - subtitle: "Heatmap functions"
 - contents:
@@ -101,7 +105,7 @@ reference:
   - build_patchwork
   - clip_symmetric_range
   - compute_velocity_on_grid
-  - extractgrobs
+  - extract_grobs
   - geom_round_rect
   - get_legend
   - get_vars
@@ -113,16 +117,16 @@ reference:
   - no_y_text
   - patchwork_grob
   - rasterise_plot
-  - segements_df
+  - segments_df
   - streamline_layers
   - to_percent
 
 - subtitle: "Color functions"
 - contents:
-  - adjcolors
-  - Blend2Color
-  - blendcolors
-  - BlendRGBList
+  - adjust_colors
+  - blend_two_colors
+  - blend_colors
+  - blend_rgb_list
   - col2hex
   - contrast_text
   - get_colors
@@ -132,7 +136,7 @@ reference:
   - print_colored_table
   - palette_colors
   - palette_list
-  - RGBA2RGB
+  - rgba_to_rgb
   - show_palettes
   - simple_colors
   - visual_colors
@@ -141,15 +145,18 @@ reference:
 - contents:
   - major_grid
   - theme_blank
+  - theme_capped
   - theme_this
 
 - subtitle: "Panel and layout control"
 - contents:
-  - adjustlayout
+  - adjust_layout
   - panel_fix
   - panel_fix_overall
   - plot_autocompose
   - plot_autosize
+  - save_figure
+  - style_patchwork
 
 - subtitle: "Plot optimization"
 - contents:
