@@ -48,7 +48,7 @@
 #' @param aspect.ratio Aspect ratio passed to the theme.
 #' @param legend.position Legend position passed to the theme.
 #' @param theme_use Theme function name, one of `"theme_this"`,
-#' `"theme_blank"` or `"theme_void"`.
+#' `"theme_capped"`, `"theme_blank"` or `"theme_void"`.
 #' @param theme_args A named list of arguments passed to `theme_use`.
 #' @param seed Optional integer seed for the layout.
 #'
@@ -61,22 +61,23 @@
 #'   to = c("B", "C", "C", "D"),
 #'   weight = c(1, -2, 3, 1)
 #' )
-#' NetworkPlot(edge)
-#'
 #' node <- data.frame(
 #'   name = c("A", "B", "C", "D"),
+#'   x = c(0, 1, 1, 2),
+#'   y = c(0, 1, -1, 0),
 #'   group = c("g1", "g2", "g2", "g3"),
 #'   shape = c("hub", "leaf", "leaf", "leaf")
 #' )
-#' NetworkPlot(
+#' plot_network(
 #'   edge,
 #'   node = node,
+#'   layout = "none",
 #'   node_group = "group",
 #'   node_shape = "shape",
 #'   node_shape_values = c("hub" = 23, "leaf" = 21),
 #'   label_nodes = c("A", "B")
 #' )
-NetworkPlot <- function(
+plot_network <- function(
   edge,
   node = NULL,
   from = "from",
@@ -120,13 +121,15 @@ NetworkPlot <- function(
 ) {
   layout <- match.arg(layout)
   if (!is.data.frame(edge)) {
-    log_message("'edge' must be a data.frame object.", message_type = "error")
+    log_message(
+      "{.arg edge} must be a {.cls data.frame} object",
+      message_type = "error"
+    )
   }
   if (!all(c(from, to) %in% colnames(edge))) {
+    missing_edge_cols <- setdiff(c(from, to), colnames(edge))
     log_message(
-      "Cannot find the edge column(s) ",
-      paste(setdiff(c(from, to), colnames(edge)), collapse = ","),
-      " in 'edge'.",
+      "Cannot find the edge column(s) {.val {missing_edge_cols}} in {.arg edge}",
       message_type = "error"
     )
   }
@@ -135,7 +138,10 @@ NetworkPlot <- function(
   edge[["..to"]] <- as.character(edge[[to]])
   edge <- edge[edge[["..from"]] != edge[["..to"]], , drop = FALSE]
   if (nrow(edge) == 0) {
-    log_message("No edge remains after removing self-loops.", message_type = "error")
+    log_message(
+      "No edge remains after removing self-loops",
+      message_type = "error"
+    )
   }
   if (!is.null(weight) && weight %in% colnames(edge)) {
     edge[["..weight"]] <- as.numeric(edge[[weight]])
@@ -148,7 +154,10 @@ NetworkPlot <- function(
     paste(edge[["..to"]], edge[["..from"]], sep = "\r")
   )
   edge$.edge_key <- edge_key
-  edge <- edge[order(abs(edge[["..weight"]]), decreasing = TRUE), , drop = FALSE]
+  edge <- edge[
+    order(abs(edge[["..weight"]]), decreasing = TRUE), ,
+    drop = FALSE
+  ]
   edge <- edge[!duplicated(edge$.edge_key), , drop = FALSE]
   edge$.edge_key <- NULL
 
@@ -158,7 +167,10 @@ NetworkPlot <- function(
     node_name <- "name"
   }
   if (!is.data.frame(node)) {
-    log_message("'node' must be a data.frame object.", message_type = "error")
+    log_message(
+      "{.arg node} must be a {.cls data.frame} object",
+      message_type = "error"
+    )
   }
   node <- as.data.frame(node, stringsAsFactors = FALSE)
   if (is.null(node_name) && "name" %in% colnames(node)) {
@@ -170,7 +182,7 @@ NetworkPlot <- function(
     node[["..name"]] <- rownames(node)
   } else {
     log_message(
-      "Cannot determine node identifiers; supply 'node_name' or a 'name' column.",
+      "Cannot determine node identifiers; supply {.arg node_name} or a {.val name} column",
       message_type = "error"
     )
   }
@@ -185,23 +197,31 @@ NetworkPlot <- function(
   if (identical(layout, "none")) {
     if (!all(node_coord %in% colnames(node))) {
       log_message(
-        "layout = 'none' requires the coordinate columns ",
-        paste(node_coord, collapse = ", "),
-        " in 'node'.",
+        "{.arg layout} = {.val none} requires the coordinate columns {.val {node_coord}} in {.arg node}",
         message_type = "error"
       )
     }
     node[["..x"]] <- as.numeric(node[[node_coord[1]]])
     node[["..y"]] <- as.numeric(node[[node_coord[2]]])
   } else {
+    check_r("igraph", strict = TRUE, verbose = FALSE)
+    graph_from_data_frame <- thisutils::get_namespace_fun("igraph", "graph_from_data_frame")
+    layout_with_fr <- thisutils::get_namespace_fun("igraph", "layout_with_fr")
+    layout_with_kk <- thisutils::get_namespace_fun("igraph", "layout_with_kk")
+    layout_in_circle <- thisutils::get_namespace_fun("igraph", "layout_in_circle")
+    igraph_V <- thisutils::get_namespace_fun("igraph", "V")
+
     graph_edges <- data.frame(
       from = edge[["..from"]],
       to = edge[["..to"]],
       weight = abs(edge[["..weight"]]),
       stringsAsFactors = FALSE
     )
-    graph_edges <- graph_edges[is.na(graph_edges$weight) | graph_edges$weight != 0, , drop = FALSE]
-    graph <- igraph::graph_from_data_frame(
+    graph_edges <- graph_edges[
+      is.na(graph_edges$weight) | graph_edges$weight != 0, ,
+      drop = FALSE
+    ]
+    graph <- graph_from_data_frame(
       graph_edges,
       directed = FALSE,
       vertices = data.frame(name = node[["..name"]])
@@ -212,7 +232,9 @@ NetworkPlot <- function(
         {
           if (!is.null(rng)) {
             assign(".Random.seed", rng, envir = .GlobalEnv)
-          } else if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
+          } else if (
+            exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
+          ) {
             rm(".Random.seed", envir = .GlobalEnv)
           }
         },
@@ -221,11 +243,11 @@ NetworkPlot <- function(
       set.seed(seed)
     }
     xy <- switch(layout,
-      fr = igraph::layout_with_fr(graph),
-      kk = igraph::layout_with_kk(graph),
-      circle = igraph::layout_in_circle(graph)
+      fr = layout_with_fr(graph),
+      kk = layout_with_kk(graph),
+      circle = layout_in_circle(graph)
     )
-    rownames(xy) <- igraph::V(graph)$name
+    rownames(xy) <- igraph_V(graph)$name
     xy <- xy[node[["..name"]], , drop = FALSE]
     node[["..x"]] <- xy[, 1]
     node[["..y"]] <- xy[, 2]
@@ -252,7 +274,9 @@ NetworkPlot <- function(
     size_range <- range(node[["..size"]], na.rm = TRUE)
     if (all(is.finite(size_range)) && diff(size_range) > 0) {
       node[["..size"]] <- node_size_range[1] +
-        (node[["..size"]] - size_range[1]) / diff(size_range) * diff(node_size_range)
+        (node[["..size"]] - size_range[1]) /
+          diff(size_range) *
+          diff(node_size_range)
     } else {
       node[["..size"]] <- mean(node_size_range)
     }
@@ -280,7 +304,9 @@ NetworkPlot <- function(
         shape_levels
       )
     }
-    node[["..shape"]] <- unname(node_shape_values[as.character(node[["..shape"]])])
+    node[["..shape"]] <- unname(node_shape_values[as.character(node[[
+      "..shape"
+    ]])])
   }
   node[["..shape"]] <- as.numeric(node[["..shape"]])
 
@@ -293,7 +319,11 @@ NetworkPlot <- function(
   }
 
   node_label <- if (isTRUE(label)) {
-    if (is.null(label_nodes)) node[["..name"]] else intersect(as.character(label_nodes), node[["..name"]])
+    if (is.null(label_nodes)) {
+      node[["..name"]]
+    } else {
+      intersect(as.character(label_nodes), node[["..name"]])
+    }
   } else {
     character(0)
   }
@@ -306,7 +336,9 @@ NetworkPlot <- function(
     } else {
       unname(as.numeric(label_size[label_df[["..name"]]]))
     }
-    label_df[["..label_size"]][!is.finite(label_df[["..label_size"]])] <- label.size
+    label_df[["..label_size"]][
+      !is.finite(label_df[["..label_size"]])
+    ] <- label.size
     label_df[["..label_face"]] <- if (is.null(label_face)) {
       "plain"
     } else if (length(label_face) == 1L && label_face %in% colnames(node)) {
@@ -328,31 +360,42 @@ NetworkPlot <- function(
       colour = .data[["..edge_group"]]
     )
     if (isTRUE(edge_curvature != 0)) {
-      p <- p + ggplot2::geom_curve(
-        data = edge,
-        mapping = edge_mapping,
-        curvature = edge_curvature,
-        alpha = edge_alpha,
-        lineend = "round",
-        arrow = if (isTRUE(edge_arrow)) grid::arrow(length = grid::unit(2, "mm")) else NULL,
-        inherit.aes = FALSE
-      )
+      p <- p +
+        ggplot2::geom_curve(
+          data = edge,
+          mapping = edge_mapping,
+          curvature = edge_curvature,
+          alpha = edge_alpha,
+          lineend = "round",
+          arrow = if (isTRUE(edge_arrow)) {
+            grid::arrow(length = grid::unit(2, "mm"))
+          } else {
+            NULL
+          },
+          inherit.aes = FALSE
+        )
     } else {
-      p <- p + ggplot2::geom_segment(
-        data = edge,
-        mapping = edge_mapping,
-        alpha = edge_alpha,
-        lineend = "round",
-        arrow = if (isTRUE(edge_arrow)) grid::arrow(length = grid::unit(2, "mm")) else NULL,
-        inherit.aes = FALSE
-      )
+      p <- p +
+        ggplot2::geom_segment(
+          data = edge,
+          mapping = edge_mapping,
+          alpha = edge_alpha,
+          lineend = "round",
+          arrow = if (isTRUE(edge_arrow)) {
+            grid::arrow(length = grid::unit(2, "mm"))
+          } else {
+            NULL
+          },
+          inherit.aes = FALSE
+        )
     }
     if (!is.null(edge_width)) {
-      p <- p + ggplot2::scale_linewidth(
-        range = edge_width,
-        name = "Edge weight",
-        guide = if (isTRUE(edge_width_legend)) "legend" else "none"
-      )
+      p <- p +
+        ggplot2::scale_linewidth(
+          range = edge_width,
+          name = "Edge weight",
+          guide = if (isTRUE(edge_width_legend)) "legend" else "none"
+        )
     }
     edge_levels <- unique(edge[["..edge_group"]])
     if (is.null(edge_palcolor)) {
@@ -361,25 +404,27 @@ NetworkPlot <- function(
         names(edge_palcolor) <- edge_levels
       }
     }
-    p <- p + ggplot2::scale_colour_manual(
-      values = edge_palcolor,
-      name = if (is.null(edge_group)) NULL else edge_group
-    )
+    p <- p +
+      ggplot2::scale_colour_manual(
+        values = edge_palcolor,
+        name = if (is.null(edge_group)) NULL else edge_group
+      )
   }
 
-  p <- p + ggplot2::geom_point(
-    data = node,
-    mapping = ggplot2::aes(
-      x = .data[["..x"]],
-      y = .data[["..y"]],
-      fill = .data[["..fill_group"]],
-      shape = .data[["..shape"]]
-    ),
-    size = node[["..size"]],
-    colour = "grey20",
-    stroke = 0.5,
-    inherit.aes = FALSE
-  )
+  p <- p +
+    ggplot2::geom_point(
+      data = node,
+      mapping = ggplot2::aes(
+        x = .data[["..x"]],
+        y = .data[["..y"]],
+        fill = .data[["..fill_group"]],
+        shape = .data[["..shape"]]
+      ),
+      size = node[["..size"]],
+      colour = "grey20",
+      stroke = 0.5,
+      inherit.aes = FALSE
+    )
   fill_levels <- unique(node[["..fill_group"]])
   if (is.null(node_palcolor)) {
     node_palcolor <- palette_colors(fill_levels, palette = node_palette)
@@ -387,68 +432,78 @@ NetworkPlot <- function(
       names(node_palcolor) <- fill_levels
     }
   }
-  p <- p + ggplot2::scale_fill_manual(
-    values = node_palcolor,
-    name = if (is.null(node_group)) NULL else node_group,
-    na.value = "#CFD8DC"
-  )
-  if (!is.null(node_group)) {
-    p <- p + ggplot2::guides(
-      fill = ggplot2::guide_legend(
-        override.aes = list(shape = 21, colour = "grey20", size = 3.5)
-      )
+  p <- p +
+    ggplot2::scale_fill_manual(
+      values = node_palcolor,
+      name = if (is.null(node_group)) NULL else node_group,
+      na.value = "#CFD8DC"
     )
+  if (!is.null(node_group)) {
+    p <- p +
+      ggplot2::guides(
+        fill = ggplot2::guide_legend(
+          override.aes = list(shape = 21, colour = "grey20", size = 3.5)
+        )
+      )
   }
   p <- p + ggplot2::scale_shape_identity()
 
   if (!is.null(highlight) && length(highlight) > 0L) {
-    highlight_df <- node[node[["..name"]] %in% as.character(highlight), , drop = FALSE]
+    highlight_df <- node[
+      node[["..name"]] %in% as.character(highlight), ,
+      drop = FALSE
+    ]
     if (nrow(highlight_df) > 0L) {
-      p <- p + ggplot2::geom_point(
-        data = highlight_df,
-        mapping = ggplot2::aes(x = .data[["..x"]], y = .data[["..y"]]),
-        shape = 21,
-        fill = NA,
-        colour = highlight.color,
-        size = highlight.size,
-        stroke = 0.9,
-        inherit.aes = FALSE,
-        show.legend = FALSE
-      )
+      p <- p +
+        ggplot2::geom_point(
+          data = highlight_df,
+          mapping = ggplot2::aes(x = .data[["..x"]], y = .data[["..y"]]),
+          shape = 21,
+          fill = NA,
+          colour = highlight.color,
+          size = highlight.size,
+          stroke = 0.9,
+          inherit.aes = FALSE,
+          show.legend = FALSE
+        )
     }
   }
 
   if (nrow(label_df) > 0) {
-    p <- p + ggrepel::geom_text_repel(
-      data = label_df,
-      mapping = ggplot2::aes(
-        x = .data[["..x"]],
-        y = .data[["..y"]],
-        label = .data[["..name"]],
-        size = .data[["..label_size"]],
-        fontface = .data[["..label_face"]]
-      ),
-      colour = label.fg,
-      bg.color = label.bg,
-      bg.r = label.bg.r,
-      segment.colour = NA,
-      max.overlaps = Inf,
-      box.padding = 0.35,
-      point.padding = 0.28,
-      show.legend = FALSE,
-      inherit.aes = FALSE
-    ) + ggplot2::scale_size_identity()
+    p <- p +
+      ggrepel::geom_text_repel(
+        data = label_df,
+        mapping = ggplot2::aes(
+          x = .data[["..x"]],
+          y = .data[["..y"]],
+          label = .data[["..name"]],
+          size = .data[["..label_size"]],
+          fontface = .data[["..label_face"]]
+        ),
+        colour = label.fg,
+        bg.color = label.bg,
+        bg.r = label.bg.r,
+        segment.colour = NA,
+        max.overlaps = Inf,
+        box.padding = 0.35,
+        point.padding = 0.28,
+        show.legend = FALSE,
+        inherit.aes = FALSE
+      ) +
+      ggplot2::scale_size_identity()
   }
 
   theme_fun <- switch(theme_use,
     theme_this = theme_this,
+    theme_capped = theme_capped,
     theme_blank = theme_blank,
     theme_void = ggplot2::theme_void
   )
   if ("aspect.ratio" %in% names(formals(theme_fun))) {
     theme_args[["aspect.ratio"]] <- aspect.ratio
   }
-  p <- p + do.call(theme_fun, theme_args) +
+  p <- p +
+    do.call(theme_fun, theme_args) +
     ggplot2::theme(aspect.ratio = aspect.ratio) +
     ggplot2::theme(
       axis.line = ggplot2::element_blank(),

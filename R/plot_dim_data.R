@@ -72,14 +72,14 @@
 #'   y = c(rnorm(40, 0), rnorm(40, 1)),
 #'   group = rep(c("A", "B"), each = 40)
 #' )
-#' DimDataPlot(
+#' plot_dim_data(
 #'   plot_data,
 #'   x = "x",
 #'   y = "y",
 #'   group.by = "group"
 #' )
 #'
-#' DimDataPlot(
+#' plot_dim_data(
 #'   plot_data,
 #'   x = "x",
 #'   y = "y",
@@ -88,7 +88,7 @@
 #'   mark_type = "ellipse"
 #' )
 #'
-#' DimDataPlot(
+#' plot_dim_data(
 #'   plot_data,
 #'   x = "x",
 #'   y = "y",
@@ -98,7 +98,7 @@
 #'   mark_expand = grid::unit(1, "mm"),
 #'   mark_linetype = 2
 #' )
-DimDataPlot <- function(
+plot_dim_data <- function(
   data,
   x,
   y,
@@ -173,13 +173,13 @@ DimDataPlot <- function(
     }
     if (!is.character(column) || length(column) != 1L || is.na(column)) {
       log_message(
-        "{.arg {arg}} must be one column name.",
+        "{.arg {arg}} must be one column name",
         message_type = "error"
       )
     }
     if (!column %in% colnames(data)) {
       log_message(
-        "{.val {column}} is not in {.arg data}.",
+        "{.val {column}} is not in {.arg data}",
         message_type = "error"
       )
     }
@@ -196,14 +196,14 @@ DimDataPlot <- function(
     is.finite(plot_data[[".plot_y"]])
   if (any(!keep)) {
     log_message(
-      "Rows with non-finite coordinate values were removed.",
+      "Rows with non-finite coordinate values were removed",
       message_type = "warning"
     )
   }
   plot_data <- plot_data[keep, , drop = FALSE]
   if (nrow(plot_data) == 0) {
     log_message(
-      "No rows remain after removing non-finite coordinates.",
+      "No rows remain after removing non-finite coordinates",
       message_type = "error"
     )
   }
@@ -221,7 +221,7 @@ DimDataPlot <- function(
   }
   if (nrow(plot_data) == 0) {
     log_message(
-      "No rows remain after removing missing group values.",
+      "No rows remain after removing missing group values",
       message_type = "error"
     )
   }
@@ -239,7 +239,7 @@ DimDataPlot <- function(
   }
   if (nrow(plot_data) == 0) {
     log_message(
-      "No rows remain after removing missing split values.",
+      "No rows remain after removing missing split values",
       message_type = "error"
     )
   }
@@ -255,7 +255,7 @@ DimDataPlot <- function(
   }
   if (nrow(plot_data) == 0) {
     log_message(
-      "No rows remain after removing missing shape values.",
+      "No rows remain after removing missing shape values",
       message_type = "error"
     )
   }
@@ -316,7 +316,10 @@ DimDataPlot <- function(
     } else {
       check_r("ggforce", strict = TRUE, verbose = FALSE)
       if (package_version(getNamespaceVersion("ggforce")) < "0.5.0") {
-        stop("Group marks require ggforce >= 0.5.0. Update ggforce and restart R.", call. = FALSE)
+        log_message(
+          "Group marks require {.pkg ggforce} >= 0.5.0; update {.pkg ggforce} and restart R",
+          message_type = "error"
+        )
       }
       mark_fun <- thisutils::get_namespace_fun(
         "ggforce",
@@ -430,10 +433,16 @@ DimDataPlot <- function(
     if (is.null(shape.values)) {
       shape.values <- c(16, 17, 15, 18, 3, 7, 8, 0, 1, 2, 5, 6)
     }
-    shape_values <- if (!is.null(names(shape.values)) && all(shape_levels %in% names(shape.values))) {
+    shape_values <- if (
+      !is.null(names(shape.values)) &&
+        all(shape_levels %in% names(shape.values))
+    ) {
       shape.values[shape_levels]
     } else {
-      stats::setNames(rep(shape.values, length.out = length(shape_levels)), shape_levels)
+      stats::setNames(
+        rep(shape.values, length.out = length(shape_levels)),
+        shape_levels
+      )
     }
     p <- p +
       ggplot2::scale_shape_manual(
@@ -538,7 +547,7 @@ dim_data_plot_factor <- function(x, show_na = FALSE, arg = "group") {
     keep <- !is.na(x)
     if (any(!keep)) {
       log_message(
-        "Rows with missing {.arg {arg}} values were removed.",
+        "Rows with missing {.arg {arg}} values were removed",
         message_type = "warning"
       )
     }

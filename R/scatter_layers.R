@@ -51,17 +51,26 @@ scatter_layers <- function(
   outline.stroke = 0.5
 ) {
   if (!is.logical(raster) || length(raster) != 1L || is.na(raster)) {
-    thisutils::log_message("{.arg raster} must be TRUE or FALSE", message_type = "error")
+    thisutils::log_message(
+      "{.arg raster} must be TRUE or FALSE",
+      message_type = "error"
+    )
   }
   if (!is.logical(outline) || length(outline) != 1L || is.na(outline)) {
-    thisutils::log_message("{.arg outline} must be TRUE or FALSE", message_type = "error")
+    thisutils::log_message(
+      "{.arg outline} must be TRUE or FALSE",
+      message_type = "error"
+    )
   }
   args <- list(data = data, mapping = mapping)
   if (raster) {
     if (
       !is.null(raster.dpi) &&
-        (!is.numeric(raster.dpi) || length(raster.dpi) != 2L ||
-          anyNA(raster.dpi) || any(!is.finite(raster.dpi)) || any(raster.dpi <= 0))
+        (!is.numeric(raster.dpi) ||
+          length(raster.dpi) != 2L ||
+          anyNA(raster.dpi) ||
+          any(!is.finite(raster.dpi)) ||
+          any(raster.dpi <= 0))
     ) {
       thisutils::log_message(
         "{.arg raster.dpi} must contain two positive finite numbers or NULL",
@@ -90,15 +99,21 @@ scatter_layers <- function(
   if (!outline) {
     return(list(foreground))
   }
-  args["mapping"] <- list(if (is.null(mapping)) {
-    NULL
-  } else {
-    ggplot2::aes(x = !!mapping$x, y = !!mapping$y)
-  })
+  args["mapping"] <- list(
+    if (is.null(mapping)) {
+      NULL
+    } else {
+      ggplot2::aes(x = !!mapping$x, y = !!mapping$y)
+    }
+  )
   if ("color" %in% names(args)) {
     args["color"] <- list(outline.color)
   } else {
-    args <- append(args, list(color = outline.color), after = if (raster) 2L else 3L)
+    args <- append(
+      args,
+      list(color = outline.color),
+      after = if (raster) 2L else 3L
+    )
   }
   args[[size_name]] <-
     if (raster) raster.pt.size + outline.stroke else pt.size + outline.stroke

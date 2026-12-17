@@ -37,16 +37,6 @@ neither a \code{ggplot} nor a \code{patchwork} are returned unchanged, with a wa
 \description{
 Rasterise the layers of a plot
 }
-\examples{
-panel <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
-  ggplot2::geom_point() +
-  ggplot2::facet_wrap(~cyl)
-
-if (requireNamespace("ggrastr", quietly = TRUE)) {
-  rasterise_plot(panel)
-  rasterise_plot(patchwork::wrap_plots(panel, panel), dpi = 150)
-}
-}
 \seealso{
 \code{\link[=invert_svg]{invert_svg()}}
 }

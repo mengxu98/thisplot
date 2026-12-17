@@ -20,15 +20,6 @@
 #' @seealso [invert_svg()]
 #'
 #' @export
-#' @examples
-#' panel <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
-#'   ggplot2::geom_point() +
-#'   ggplot2::facet_wrap(~cyl)
-#'
-#' if (requireNamespace("ggrastr", quietly = TRUE)) {
-#'   rasterise_plot(panel)
-#'   rasterise_plot(patchwork::wrap_plots(panel, panel), dpi = 150)
-#' }
 rasterise_plot <- function(
   plot,
   layers = c("Point", "Tile", "Path", "Line", "Segment"),
@@ -38,14 +29,14 @@ rasterise_plot <- function(
 ) {
   if (!inherits(plot, c("ggplot", "patchwork"))) {
     log_message(
-      "Object of class {.cls {class(plot)[1]}} is not a {.cls ggplot} or a {.cls patchwork}; returned unchanged.",
+      "Object of class {.cls {class(plot)[1]}} is not a {.cls ggplot} or a {.cls patchwork}; returned unchanged",
       message_type = "warning"
     )
     return(plot)
   }
   if (!is.numeric(dpi) || length(dpi) != 1L || is.na(dpi) || dpi <= 0) {
     log_message(
-      "{.arg dpi} must be a single positive number.",
+      "{.arg dpi} must be a single positive number",
       message_type = "error"
     )
   }

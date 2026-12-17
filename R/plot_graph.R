@@ -84,12 +84,12 @@
 #'   byrow = TRUE,
 #'   dimnames = list(rownames(node), rownames(node))
 #' )
-#' GraphPlot(
+#' plot_graph(
 #'   node = node,
 #'   edge = edge
 #' )
 #'
-#' GraphPlot(
+#' plot_graph(
 #'   node = node,
 #'   edge = edge,
 #'   node_group = "group",
@@ -97,7 +97,7 @@
 #'   label = TRUE,
 #'   label_repel = TRUE
 #' )
-GraphPlot <- function(
+plot_graph <- function(
   node,
   edge,
   transition = NULL,
@@ -162,13 +162,13 @@ GraphPlot <- function(
   transition_line <- match.arg(transition_line)
   if (!is.data.frame(node)) {
     log_message(
-      "'node' must be a data.frame object.",
+      "{.arg node} must be a {.cls data.frame} object",
       message_type = "error"
     )
   }
   if (!is.matrix(edge)) {
     log_message(
-      "'edge' must be a matrix object.",
+      "{.arg edge} must be a {.cls matrix} object",
       message_type = "error"
     )
   }
@@ -180,13 +180,13 @@ GraphPlot <- function(
   }
   if (!identical(nrow(edge), nrow(node))) {
     log_message(
-      "nrow is not identical between edge and node.",
+      "{.fn nrow} is not identical between {.arg edge} and {.arg node}",
       message_type = "error"
     )
   }
   if (!identical(rownames(edge), rownames(node))) {
     log_message(
-      "rownames of node is not identical with edge matrix. They will correspond according to the order.",
+      "{.fn rownames} of {.arg node} is not identical with {.arg edge} matrix; they will correspond according to the order",
       message_type = "warning"
     )
     colnames(edge) <- rownames(edge) <- rownames(node) <- rownames(node) %||%
@@ -204,13 +204,13 @@ GraphPlot <- function(
   if (!is.null(transition)) {
     if (!identical(nrow(transition), nrow(node))) {
       log_message(
-        "nrow is not identical between transition and node.",
+        "{.fn nrow} is not identical between {.arg transition} and {.arg node}",
         message_type = "error"
       )
     }
     if (!identical(rownames(transition), rownames(node))) {
       log_message(
-        "rownames of node is not identical with transition matrix. They will correspond according to the order.",
+        "{.fn rownames} of {.arg node} is not identical with {.arg transition} matrix; they will correspond according to the order",
         message_type = "warning"
       )
       colnames(transition) <- rownames(transition) <- rownames(
@@ -283,17 +283,34 @@ GraphPlot <- function(
     max(node[["x"]], na.rm = TRUE)^2 + max(node[["y"]], na.rm = TRUE)^2
   )
 
+  melt_matrix_na_rm <- function(mat) {
+    idx <- which(!is.na(mat), arr.ind = TRUE)
+    if (nrow(idx) == 0L) {
+      return(data.frame(
+        Var1 = character(0),
+        Var2 = character(0),
+        value = numeric(0),
+        stringsAsFactors = FALSE
+      ))
+    }
+    rn <- rownames(mat)
+    cn <- colnames(mat)
+    data.frame(
+      Var1 = if (is.null(rn)) idx[, 1L] else rn[idx[, 1L]],
+      Var2 = if (is.null(cn)) idx[, 2L] else cn[idx[, 2L]],
+      value = as.numeric(mat[idx]),
+      stringsAsFactors = FALSE
+    )
+  }
+
   edge[edge <= edge_threshold] <- NA
   if (use_triangular == "upper") {
     edge[lower.tri(edge)] <- NA
   } else if (use_triangular == "lower") {
     edge[upper.tri(edge)] <- NA
   }
-  edge_df <- reshape2::melt(
-    edge,
-    na.rm = TRUE,
-    stringsAsFactors = FALSE
-  )
+  edge_df <- melt_matrix_na_rm(edge)
+  edge_df <- edge_df[edge_df[, 1L] != edge_df[, 2L], , drop = FALSE]
   if (nrow(edge_df) == 0) {
     edge_layer <- NULL
   } else {
@@ -310,7 +327,7 @@ GraphPlot <- function(
       "-",
       edge_df[, "to"]
     )
-    edge_df <- segements_df(
+    edge_df <- segments_df(
       edge_df,
       global_size * edge_shorten,
       global_size * edge_shorten,
@@ -423,10 +440,14 @@ GraphPlot <- function(
         scale_linewidth_continuous(
           range = range(edge_size),
           guide = "none"
-        ),
-        ggnewscale::new_scale("linewidth")
+        )
       )
     )
+    if (!is.null(transition)) {
+      check_r("ggnewscale", strict = TRUE, verbose = FALSE)
+      new_scale <- thisutils::get_namespace_fun("ggnewscale", "new_scale")
+      edge_layer <- c(edge_layer, list(new_scale("linewidth")))
+    }
   }
 
   if (!is.null(transition)) {
@@ -435,11 +456,7 @@ GraphPlot <- function(
     trans2[upper.tri(trans2)] <- 0
     trans <- Matrix::t(trans1) - trans2
     trans[abs(trans) <= transition_threshold] <- NA
-    trans_df <- reshape2::melt(
-      trans,
-      na.rm = TRUE,
-      stringsAsFactors = FALSE
-    )
+    trans_df <- melt_matrix_na_rm(trans)
     if (nrow(trans_df) == 0) {
       trans_layer <- NULL
     } else {
@@ -467,7 +484,7 @@ GraphPlot <- function(
         "-",
         trans_df[, "to"]
       )
-      trans_df <- segements_df(
+      trans_df <- segments_df(
         trans_df,
         global_size * transition_shorten,
         global_size * transition_shorten,
@@ -589,6 +606,8 @@ GraphPlot <- function(
           )
         }
       }
+      check_r("ggnewscale", strict = TRUE, verbose = FALSE)
+      new_scale <- thisutils::get_namespace_fun("ggnewscale", "new_scale")
       trans_layer <- c(
         trans_layer,
         list(
@@ -596,7 +615,7 @@ GraphPlot <- function(
             range = range(transition_size),
             guide = "none"
           ),
-          ggnewscale::new_scale("linewidth")
+          new_scale("linewidth")
         )
       )
     }
@@ -607,7 +626,11 @@ GraphPlot <- function(
   node_layer <- list(
     geom_point(
       data = node,
-      aes(x = .data[["x"]], y = .data[["y"]], size = .data[["node_size"]] * 1.2),
+      aes(
+        x = .data[["x"]],
+        y = .data[["y"]],
+        size = .data[["node_size"]] * 1.2
+      ),
       color = "black",
       show.legend = FALSE,
       inherit.aes = FALSE
@@ -634,7 +657,11 @@ GraphPlot <- function(
       list(
         geom_point(
           data = node_highlight,
-          aes(x = .data[["x"]], y = .data[["y"]], size = .data[["node_size"]] * 1.3),
+          aes(
+            x = .data[["x"]],
+            y = .data[["y"]],
+            size = .data[["node_size"]] * 1.3
+          ),
           color = node_highlight_color,
           show.legend = FALSE,
           inherit.aes = FALSE

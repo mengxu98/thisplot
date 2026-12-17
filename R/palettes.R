@@ -136,7 +136,8 @@ palette_colors <- function(
     if (isTRUE(attr(palcolor, "type") == "continuous")) {
       color <- grDevices::colorRampPalette(palcolor)(n_x)
     } else {
-      color <- ifelse(rep(n_x, n_x) <= pal_n,
+      color <- ifelse(
+        rep(n_x, n_x) <= pal_n,
         palcolor[1:n_x],
         grDevices::colorRampPalette(palcolor)(n_x)
       )
@@ -152,7 +153,7 @@ palette_colors <- function(
   } else if (type == "continuous") {
     if (!is.numeric(x) && all(!is.na(x))) {
       log_message(
-        "'x' must be type of numeric when use continuous color palettes.",
+        "{.arg x} must be numeric when using continuous color palettes",
         message_type = "error"
       )
     }
@@ -164,7 +165,8 @@ palette_colors <- function(
       if (isTRUE(matched)) {
         values <- cut(
           x,
-          breaks = seq(min(x, na.rm = TRUE),
+          breaks = seq(
+            min(x, na.rm = TRUE),
             max(x, na.rm = TRUE),
             length.out = n + 1
           ),
@@ -173,7 +175,8 @@ palette_colors <- function(
       } else {
         values <- cut(
           1:100,
-          breaks = seq(min(x, na.rm = TRUE),
+          breaks = seq(
+            min(x, na.rm = TRUE),
             max(x, na.rm = TRUE),
             length.out = n + 1
           ),
@@ -183,7 +186,8 @@ palette_colors <- function(
     }
 
     n_x <- nlevels(values)
-    color <- ifelse(rep(n_x, n_x) <= pal_n,
+    color <- ifelse(
+      rep(n_x, n_x) <= pal_n,
       palcolor[1:n_x],
       grDevices::colorRampPalette(palcolor)(n_x)
     )
@@ -284,7 +288,8 @@ show_palettes <- function(
   } else {
     choose <- unlist(
       lapply(
-        palette_list, function(x) isTRUE(attr(x, "type") %in% type)
+        palette_list,
+        function(x) isTRUE(attr(x, "type") %in% type)
       )
     )
     palette_list <- palette_list[choose]
@@ -310,8 +315,10 @@ show_palettes <- function(
 
   df <- data.frame(
     palette = rep(
-      names(palette_list), sapply(palette_list, length)
-    ), color = unlist(palette_list)
+      names(palette_list),
+      sapply(palette_list, length)
+    ),
+    color = unlist(palette_list)
   )
   df[["palette"]] <- factor(
     df[["palette"]],
@@ -369,8 +376,14 @@ chinese_palettes <- function(
   cc_obj <- ChineseColors()
 
   category_names <- c(
-    "blue", "cyan", "green", "gray_brown",
-    "orange", "purple", "red", "yellow"
+    "blue",
+    "cyan",
+    "green",
+    "gray_brown",
+    "orange",
+    "purple",
+    "red",
+    "yellow"
   )
 
   palettes <- list()
@@ -400,7 +413,9 @@ chinese_palettes <- function(
           for (pal_name in remove_from) {
             pal_key <- paste0(prefix, thisutils::capitalize(pal_name))
             if (pal_key %in% names(palettes)) {
-              palettes[[pal_key]] <- palettes[[pal_key]][palettes[[pal_key]] != dup_color]
+              palettes[[pal_key]] <- palettes[[pal_key]][
+                palettes[[pal_key]] != dup_color
+              ]
             }
           }
         }
@@ -412,8 +427,14 @@ chinese_palettes <- function(
   chinese_default <- color_sets[["Chinese"]]
   if (is.null(chinese_default) || length(chinese_default) == 0) {
     fallback_names <- c(
-      "qunqing", "qingcong", "qianlaohuang", "jucheng",
-      "feise", "zhuse", "cangcang", "tengluozi"
+      "qunqing",
+      "qingcong",
+      "qianlaohuang",
+      "jucheng",
+      "feise",
+      "zhuse",
+      "cangcang",
+      "tengluozi"
     )
     fallback_idx <- match(fallback_names, thisplot::chinese_colors$name)
     if (anyNA(fallback_idx)) {

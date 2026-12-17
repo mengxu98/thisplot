@@ -35,21 +35,29 @@ get_vars <- function(
     ),
     names(
       p$facet$params$facets
-    ), names(p$facet$params$rows), names(p$facet$params$cols)
+    ),
+    names(p$facet$params$rows),
+    names(p$facet$params$cols)
   )
   vars <- unique(
     unlist(
       strsplit(
         gsub(
-          "[~\\[\\]\\\"\\(\\)]", " ", unique(mappings),
+          "[~\\[\\]\\\"\\(\\)]",
+          " ",
+          unique(mappings),
           perl = TRUE
-        ), " "
+        ),
+        " "
       )
     )
   )
   expressions <- c(
     as.list(p$mapping),
-    unlist(lapply(p$layers, function(layer) as.list(layer$mapping)), recursive = FALSE),
+    unlist(
+      lapply(p$layers, function(layer) as.list(layer$mapping)),
+      recursive = FALSE
+    ),
     as.list(p$facet$params$facets),
     as.list(p$facet$params$rows),
     as.list(p$facet$params$cols)
@@ -58,9 +66,11 @@ get_vars <- function(
   vars_used <- intersect(
     unique(
       c(
-        colnames(p$data), unlist(lapply(p$layers, function(x) colnames(x$data)))
+        colnames(p$data),
+        unlist(lapply(p$layers, function(x) colnames(x$data)))
       )
-    ), vars
+    ),
+    vars
   )
 
   vars_notused <- setdiff(colnames(p$data), vars_used)
@@ -119,10 +129,12 @@ build_patchwork <- function(
     numeric(1)
   )
   if (all(!is.na(table_defaults))) {
-    if (!identical(
-      as.numeric(c(table_rows, table_cols, panel_row, panel_col)),
-      unname(table_defaults)
-    )) {
+    if (
+      !identical(
+        as.numeric(c(table_rows, table_cols, panel_row, panel_col)),
+        unname(table_defaults)
+      )
+    ) {
       log_message(
         "{.arg table_rows}, {.arg table_cols}, {.arg panel_row} and {.arg panel_col} are set by patchwork and cannot be overridden",
         message_type = "warning"
@@ -153,7 +165,8 @@ build_patchwork <- function(
     guides <- x$layout$guides
   }
   plot_table_fun <- get_namespace_fun(
-    "patchwork", "plot_table"
+    "patchwork",
+    "plot_table"
   )
   gt <- lapply(
     x$plots,
@@ -161,28 +174,40 @@ build_patchwork <- function(
     guides = guides
   )
   fixed_asp <- vapply(
-    gt, function(x) isTRUE(x$respect), logical(1)
+    gt,
+    function(x) isTRUE(x$respect),
+    logical(1)
   )
   guide_grobs <- unlist(
     lapply(gt, `[[`, "collected_guides"),
     recursive = FALSE
   )
   simplify_gt_fun <- get_namespace_fun(
-    "patchwork", "simplify_gt"
+    "patchwork",
+    "simplify_gt"
   )
   gt <- lapply(
     gt,
     simplify_gt_fun
   )
   add_insets_fun <- get_namespace_fun(
-    "patchwork", "add_insets"
+    "patchwork",
+    "add_insets"
   )
   gt <- add_insets_fun(gt)
   if (is.null(x$layout$design)) {
-    if (is.null(x$layout$ncol) && !is.null(x$layout$widths) && length(x$layout$widths) > 1) {
+    if (
+      is.null(x$layout$ncol) &&
+        !is.null(x$layout$widths) &&
+        length(x$layout$widths) > 1
+    ) {
       x$layout$ncol <- length(x$layout$widths)
     }
-    if (is.null(x$layout$nrow) && !is.null(x$layout$heights) && length(x$layout$heights) > 1) {
+    if (
+      is.null(x$layout$nrow) &&
+        !is.null(x$layout$heights) &&
+        length(x$layout$heights) > 1
+    ) {
       x$layout$nrow <- length(x$layout$heights)
     }
     dims <- ggplot2::wrap_dims(
@@ -191,7 +216,8 @@ build_patchwork <- function(
       ncol = x$layout$ncol
     )
     create_design_fun <- get_namespace_fun(
-      "patchwork", "create_design"
+      "patchwork",
+      "create_design"
     )
     x$layout$design <- create_design_fun(
       dims[2],
@@ -220,22 +246,32 @@ build_patchwork <- function(
   } else {
     design <- design[seq_along(gt), ]
   }
-  if (any(design$t < 1)) design$t[design$t < 1] <- 1
-  if (any(design$l < 1)) design$l[design$l < 1] <- 1
-  if (any(design$b > dims[1])) design$b[design$b > dims[1]] <- dims[1]
-  if (any(design$r > dims[2])) design$r[design$r > dims[2]] <- dims[2]
+  if (any(design$t < 1)) {
+    design$t[design$t < 1] <- 1
+  }
+  if (any(design$l < 1)) {
+    design$l[design$l < 1] <- 1
+  }
+  if (any(design$b > dims[1])) {
+    design$b[design$b > dims[1]] <- dims[1]
+  }
+  if (any(design$r > dims[2])) {
+    design$r[design$r > dims[2]] <- dims[2]
+  }
   max_z <- lapply(gt, function(x) max(x$layout$z))
   max_z <- c(0, cumsum(max_z))
   gt_new$layout <- do.call(
     rbind,
     lapply(
-      seq_along(gt), function(i) {
+      seq_along(gt),
+      function(i) {
         loc <- design[i, ]
         lay <- gt[[i]]$layout
         lay$z <- lay$z + ifelse(lay$name == "background", 0, max_z[i])
         lay$t <- lay$t +
           ifelse(
-            lay$t <= panel_row, (loc$t - 1) * table_rows,
+            lay$t <= panel_row,
+            (loc$t - 1) * table_rows,
             (loc$b - 1) * table_rows
           )
         lay$l <- lay$l +
@@ -245,12 +281,14 @@ build_patchwork <- function(
             (loc$r - 1) * table_cols
           )
         lay$b <- lay$b +
-          ifelse(lay$b < panel_row,
+          ifelse(
+            lay$b < panel_row,
             (loc$t - 1) * table_rows,
             (loc$b - 1) * table_rows
           )
         lay$r <- lay$r +
-          ifelse(lay$r < panel_col,
+          ifelse(
+            lay$r < panel_col,
             (loc$l - 1) * table_cols,
             (loc$r - 1) * table_cols
           )
@@ -272,13 +310,17 @@ build_patchwork <- function(
   gt_new$grobs <- set_grob_sizes_fun(
     gt,
     table_dimensions$widths,
-    table_dimensions$heights, design
+    table_dimensions$heights,
+    design
   )
   gt_new$widths <- table_dimensions$widths
   gt_new$heights <- table_dimensions$heights
   widths <- rep(x$layout$widths, length.out = dims[2])
   heights <- rep(x$layout$heights, length.out = dims[1])
-  set_panel_dimensions_fun <- get_namespace_fun("patchwork", "set_panel_dimensions")
+  set_panel_dimensions_fun <- get_namespace_fun(
+    "patchwork",
+    "set_panel_dimensions"
+  )
   gt_new <- set_panel_dimensions_fun(
     gt_new,
     gt,
@@ -304,11 +346,13 @@ build_patchwork <- function(
         position <- "right"
       }
       assemble_guides_fun <- get_namespace_fun(
-        "patchwork", "assemble_guides"
+        "patchwork",
+        "assemble_guides"
       )
       guide_grobs <- assemble_guides_fun(guide_grobs, position, theme)
       attach_guides_fun <- get_namespace_fun(
-        "patchwork", "attach_guides"
+        "patchwork",
+        "attach_guides"
       )
       gt_new <- attach_guides_fun(gt_new, guide_grobs, position, theme)
     }
@@ -328,13 +372,15 @@ build_patchwork <- function(
   titles <- x$layout$axis_titles %||% default_layout$axis_titles
   if (titles %in% c("collect", "collect_x")) {
     collect_titles_fun <- get_namespace_fun(
-      "patchwork", "collect_axis_titles"
+      "patchwork",
+      "collect_axis_titles"
     )
     gt_new <- collect_titles_fun(gt_new, "x", merge = TRUE)
   }
   if (titles %in% c("collect", "collect_y")) {
     collect_titles_fun <- get_namespace_fun(
-      "patchwork", "collect_axis_titles"
+      "patchwork",
+      "collect_axis_titles"
     )
     gt_new <- collect_titles_fun(gt_new, "y", merge = TRUE)
   }
@@ -482,10 +528,11 @@ get_legend <- function(plot, position = NULL) {
       position,
       c("left", "right", "top", "bottom", "inside")
     )
-    name_hit <- grob_names %in% c(
-      paste0("guide-box-", position),
-      "guide-box"
-    )
+    name_hit <- grob_names %in%
+      c(
+        paste0("guide-box-", position),
+        "guide-box"
+      )
   }
   grob_hit <- vapply(
     grobs,
@@ -564,7 +611,8 @@ add_grob <- function(
       0
     )
     gtable <- gtable::gtable_add_grob(
-      gtable, grob,
+      gtable,
+      grob,
       t = 1,
       l = mean(
         gtable$layout[grepl(pattern = "panel", x = gtable$layout$name), "l"]
@@ -579,11 +627,13 @@ add_grob <- function(
       -1
     )
     gtable <- gtable::gtable_add_grob(
-      gtable, grob,
+      gtable,
+      grob,
       t = dim(gtable)[1],
       l = mean(
         gtable$layout[grepl(pattern = "panel", x = gtable$layout$name), "l"]
-      ), clip = clip
+      ),
+      clip = clip
     )
   }
   if (position == "left") {

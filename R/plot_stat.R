@@ -135,7 +135,7 @@
 #'   levels = c("R1", "R2")
 #' )
 #'
-#' StatPlot(
+#' plot_stat(
 #'   meta_data,
 #'   stat.by = "Type",
 #'   group.by = "Group",
@@ -144,7 +144,7 @@
 #'   position = "dodge"
 #' )
 #'
-#' StatPlot(
+#' plot_stat(
 #'   meta_data,
 #'   stat.by = "Type",
 #'   group.by = "Group",
@@ -153,20 +153,20 @@
 #'   position = "dodge"
 #' )
 #'
-#' StatPlot(
+#' plot_stat(
 #'   meta_data,
 #'   stat.by = "Type",
 #'   group.by = "Group",
 #'   stat_type = "count"
 #' )
 #'
-#' StatPlot(
+#' plot_stat(
 #'   meta_data,
 #'   stat.by = "Type",
 #'   plot_type = "pie"
 #' )
 #'
-#' StatPlot(
+#' plot_stat(
 #'   meta_data,
 #'   stat.by = "Type",
 #'   group.by = "Group",
@@ -174,14 +174,14 @@
 #'   plot_type = "area"
 #' )
 #'
-#' StatPlot(
+#' plot_stat(
 #'   meta_data,
 #'   stat.by = "Type",
 #'   group.by = "Group",
 #'   plot_type = "dot"
 #' )
 #'
-#' StatPlot(
+#' plot_stat(
 #'   meta_data,
 #'   stat.by = "Type",
 #'   group.by = "Group",
@@ -198,7 +198,7 @@
 #'   )
 #' )
 #'
-#' StatPlot(
+#' plot_stat(
 #'   rank_data,
 #'   stat.by = "Feature",
 #'   value.by = "Value",
@@ -210,7 +210,7 @@
 #'   palette = "RdBu"
 #' )
 #'
-#' StatPlot(
+#' plot_stat(
 #'   rank_data,
 #'   stat.by = "Feature",
 #'   value.by = "Value",
@@ -225,7 +225,7 @@
 #'   Variable = paste0("Variable", 1:8),
 #'   Importance = c(0.91, 0.78, 0.64, 0.52, 0.43, 0.31, 0.18, 0.09)
 #' )
-#' StatPlot(
+#' plot_stat(
 #'   importance_data,
 #'   stat.by = "Variable",
 #'   value.by = "Importance",
@@ -234,7 +234,7 @@
 #'   flip = TRUE,
 #'   bar_fill = "#3C8DBC"
 #' )
-StatPlot <- function(
+plot_stat <- function(
   meta.data,
   stat.by,
   group.by = NULL,
@@ -632,9 +632,19 @@ StatPlot <- function(
 
   dat_split <- split.data.frame(dat_all, dat_all[[split.by]])
   plist <- list()
-  if (plot_type %in% c(
-    "bar", "rose", "ring", "pie", "trend", "trend_alluvial", "area", "dot"
-  )) {
+  if (
+    plot_type %in%
+      c(
+        "bar",
+        "rose",
+        "ring",
+        "pie",
+        "trend",
+        "trend_alluvial",
+        "area",
+        "dot"
+      )
+  ) {
     xlab <- xlab %||% group.by
     ylab <- ylab %||% ifelse(stat_type == "count", "Count", "Percentage")
     if (identical(theme_use, "theme_blank")) {
@@ -880,7 +890,8 @@ StatPlot <- function(
               width = 0.8,
               color = "black",
               alpha = alpha,
-              position = position_use
+              position = position_use,
+              na.rm = TRUE
             ) +
             scalex +
             scaley
@@ -1002,7 +1013,10 @@ StatPlot <- function(
             )
             if (!is.null(path_df) && nrow(path_df) > 0) {
               check_r("geomtextpath", strict = TRUE, verbose = FALSE)
-              geom_textpath <- thisutils::get_namespace_fun("geomtextpath", "geom_textpath")
+              geom_textpath <- thisutils::get_namespace_fun(
+                "geomtextpath",
+                "geom_textpath"
+              )
               textpath_layer <- geom_textpath(
                 aes(x = x, y = y, label = label, group = group),
                 data = path_df,
@@ -1044,7 +1058,8 @@ StatPlot <- function(
               width = 0.8,
               color = "black",
               alpha = alpha,
-              position = position_use
+              position = position_use,
+              na.rm = TRUE
             ) +
             scalex +
             scaley +
@@ -1062,7 +1077,8 @@ StatPlot <- function(
               width = 0.8,
               color = "black",
               alpha = alpha,
-              position = position_use
+              position = position_use,
+              na.rm = TRUE
             ) +
             scalex +
             scaley +
@@ -1273,14 +1289,15 @@ StatPlot <- function(
           )
           dat_venn_region[["colors"]] <- sapply(
             colorcomb,
-            function(x) blendcolors(x, mode = "blend")
+            function(x) blend_colors(x, mode = "blend")
           )
           dat_venn_region[["label"]] <- paste0(
             dat_venn_region[["count"]],
             "\n",
             round(
               dat_venn_region[["count"]] /
-                sum(dat_venn_region[["count"]]) * 100,
+                sum(dat_venn_region[["count"]]) *
+                100,
               1
             ),
             "%"
@@ -1406,7 +1423,11 @@ StatPlot <- function(
             x = sp,
             y = "Intersection size"
           ) +
-          ggupset::scale_x_upset(sets = stat.by, n_intersections = 20) +
+          {
+            check_r("ggupset", strict = TRUE, verbose = FALSE)
+            scale_x_upset <- thisutils::get_namespace_fun("ggupset", "scale_x_upset")
+            scale_x_upset(sets = stat.by, n_intersections = 20)
+          } +
           scale_fill_gradientn(
             colors = palette_colors(palette = "material-indigo")
           ) +
@@ -1414,10 +1435,13 @@ StatPlot <- function(
             aspect.ratio = 0.6,
             panel.grid.major = grid_major_element
           ) +
-          ggupset::theme_combmatrix(
-            combmatrix.label.text = element_text(size = 12, color = "black"),
-            combmatrix.label.extra_spacing = 6
-          )
+          {
+            theme_combmatrix <- thisutils::get_namespace_fun("ggupset", "theme_combmatrix")
+            theme_combmatrix(
+              combmatrix.label.text = element_text(size = 12, color = "black"),
+              combmatrix.label.extra_spacing = 6
+            )
+          }
         p <- p + labs(title = title, subtitle = subtitle)
       }
 
@@ -1546,7 +1570,10 @@ StatPlot <- function(
         )
         m <- matrix(M, ncol = ncol(M), dimnames = dimnames(M))
         colnames(m)[is.na(colnames(m))] <- "NA"
-        circlize::chordDiagram(
+        check_r("circlize", strict = TRUE, verbose = FALSE)
+        chord_diagram <- thisutils::get_namespace_fun("circlize", "chordDiagram")
+        circos_clear <- thisutils::get_namespace_fun("circlize", "circos.clear")
+        chord_diagram(
           m,
           grid.col = colors,
           transparency = 0.2,
@@ -1554,7 +1581,7 @@ StatPlot <- function(
           link.lty = 1,
           link.border = 1
         )
-        circlize::circos.clear()
+        circos_clear()
         p <- grDevices::recordPlot()
       }
 
@@ -1773,12 +1800,13 @@ stat_value_plot <- function(
           name = legend_title
         )
     } else {
-      p <- p + geom_col(
-        width = bar_width,
-        fill = bar_fill,
-        color = "black",
-        alpha = alpha
-      )
+      p <- p +
+        geom_col(
+          width = bar_width,
+          fill = bar_fill,
+          color = "black",
+          alpha = alpha
+        )
     }
     p <- p +
       geom_hline(yintercept = midpoint, color = "grey75", linewidth = 0.35) +
@@ -1839,7 +1867,11 @@ stat_value_plot <- function(
       legend.direction = legend.direction,
       panel.grid.major = grid_major_element,
       axis.text.x = element_text(
-        angle = if (identical(plot_type, "bar") && isTRUE(flip)) 0 else x_text_angle,
+        angle = if (identical(plot_type, "bar") && isTRUE(flip)) {
+          0
+        } else {
+          x_text_angle
+        },
         hjust = 1,
         vjust = 1
       )

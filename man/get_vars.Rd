@@ -12,8 +12,9 @@ get_vars(p, reverse = FALSE, verbose = TRUE)
 \item{reverse}{Whether to return unused vars.
 Default is \code{FALSE}.}
 
-\item{verbose}{Whether to print the message.
-Default is \code{TRUE}.}
+\item{verbose}{Whether to print formatted output. If \code{NULL}, uses
+\code{options(log_message.verbose)} or \code{TRUE} when that option is unset.
+Warnings still signal and errors still stop when \code{FALSE}.}
 }
 \value{
 A character vector of variable names.
