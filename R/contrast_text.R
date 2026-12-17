@@ -17,16 +17,29 @@
 #' contrast_text(c("black", "black"), alpha = c(1, 0.2))
 contrast_text <- function(colors, alpha = NULL, background = "white") {
   if (length(background) != 1L || is.na(background)) {
-    stop("background must be one opaque color.", call. = FALSE)
+    log_message(
+      "{.arg background} must be one opaque color",
+      message_type = "error"
+    )
   }
   back <- grDevices::col2rgb(background, alpha = TRUE) / 255
   if (back[4L] != 1) {
-    stop("background must be one opaque color.", call. = FALSE)
+    log_message(
+      "{.arg background} must be one opaque color",
+      message_type = "error"
+    )
   }
   n <- length(colors)
-  if (!is.null(alpha) && (!is.numeric(alpha) ||
-    !length(alpha) %in% c(1L, n) || any(!is.finite(alpha) | alpha < 0 | alpha > 1))) {
-    stop("alpha must be finite and between 0 and 1, with one value or one per color.", call. = FALSE)
+  if (
+    !is.null(alpha) &&
+      (!is.numeric(alpha) ||
+        !length(alpha) %in% c(1L, n) ||
+        any(!is.finite(alpha) | alpha < 0 | alpha > 1))
+  ) {
+    log_message(
+      "{.arg alpha} must be finite and between 0 and 1, with one value or one per color",
+      message_type = "error"
+    )
   }
   if (!n) {
     return(stats::setNames(character(), names(colors)))
@@ -38,6 +51,12 @@ contrast_text <- function(colors, alpha = NULL, background = "white") {
     tcrossprod(back[1:3], 1 - opacity)
   linear <- ifelse(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055)^2.4)
   luminance <- as.vector(c(0.2126, 0.7152, 0.0722) %*% linear)
-  stats::setNames(ifelse(1.05 / (luminance + 0.05) >=
-    (luminance + 0.05) / 0.05, "white", "black"), names(colors))
+  stats::setNames(
+    ifelse(
+      1.05 / (luminance + 0.05) >= (luminance + 0.05) / 0.05,
+      "white",
+      "black"
+    ),
+    names(colors)
+  )
 }

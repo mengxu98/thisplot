@@ -1,6 +1,12 @@
 # thisplot (development version)
 
 * **feat**:
+  * Add `theme_capped()` for publication plots with slate tokens, automatic
+    `pretty()` range-enclosing breaks, and scale-aware capped continuous axes
+    (keeping discrete axes full-length or optionally hidden), `style_patchwork()`
+    for multi-panel layout defaults (bold lowercase tags, compact shared legends,
+    and journal size presets), and `save_figure()` for one-step 300 DPI PNG and
+    Cairo-embedded vector PDF export.
   * Add `annotation_raster_background()` for white-blended images in data
     coordinates and `geom_round_rect()` for rounded rectangles.
   * Add `scatter_layers()`, `plot_scatter3d()`, and `streamline_layers()` for
@@ -8,12 +14,24 @@
   * Add `contrast_text()` for black or white text over transparent fills.
 
 * **fix**:
+  * Use `"snpc"` units and a thinner default line width (`lwd = 1`) for
+    coordinate arrows in `theme_blank()` so x- and y-axis arrows stay equal in
+    length across non-square aspect ratios, and expose `lwd`, `arrow_length`,
+    and `line_color`.
   * Fix the missing `rowwise()` error in `geom_sankey_bump()`.
   * Restore the caller's random-number state after seeded plots, including on
     error, and retain variables used in arithmetic mappings and facet expressions.
 
 * **compatibility**:
   * Rename `get_chinese_palettes()` to `chinese_palettes()`.
+  * Standardize exported function names to `snake_case`: `DimDataPlot()` ->
+    `plot_dim_data()`, `GraphPlot()` -> `plot_graph()`, `NetworkPlot()` ->
+    `plot_network()`, `StatPlot()` -> `plot_stat()`, `Blend2Color()` ->
+    `blend_two_colors()`, `BlendRGBList()` -> `blend_rgb_list()`,
+    `RGBA2RGB()` -> `rgba_to_rgb()`, `adjcolors()` -> `adjust_colors()`,
+    `blendcolors()` -> `blend_colors()`, `adjustlayout()` -> `adjust_layout()`,
+    `extractgrobs()` -> `extract_grobs()`, and `segements_df()` ->
+    `segments_df()`.
   * Move `...` to the end of function signatures. Use `palettes = NULL` for
     unrestricted `get_colors()` searches and `value = NULL` for unweighted
     `make_long()` selections.

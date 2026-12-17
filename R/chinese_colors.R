@@ -33,35 +33,6 @@
 #' # Multiple colors
 #' get_colors("pinlan", "piao", palettes = NULL)
 #' get_colors(91:100, palettes = NULL)
-#'
-#' # Chinese names
-#' cc$visual_colors(
-#'   loc_range = c(1, 180),
-#'   num_per_row = 30,
-#'   title = "Chinese Traditional Colors",
-#'   name_type = "chinese"
-#' )
-#'
-#' # pinyin as names
-#' cc$visual_colors(
-#'   loc_range = c(1, 120),
-#'   title = "Chinese Traditional Colors",
-#'   name_type = "pinyin"
-#' )
-#'
-#' # rgb as names
-#' cc$visual_colors(
-#'   loc_range = c(1, 120),
-#'   title = "Colors with RGB values",
-#'   name_type = "rgb"
-#' )
-#'
-#' # hex as names
-#' cc$visual_colors(
-#'   loc_range = c(1, 120),
-#'   title = "Colors with hex codes",
-#'   name_type = "hex"
-#' )
 ChineseColors <- function() {
   colors_df <- thisplot::chinese_colors
   category_ranges <- list()
@@ -102,7 +73,8 @@ ChineseColors <- function() {
   }
 
   sub_palettes <- lapply(
-    color_ranges, function(range) {
+    color_ranges,
+    function(range) {
       valid_range <- range[range >= 1 & range <= nrow(colors_df)]
       if (length(valid_range) == 0) {
         return(character(0))

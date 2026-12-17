@@ -20,27 +20,6 @@
 #' An HTML widget.
 #'
 #' @export
-#'
-#' @examples
-#' # Visualize a simple color palette
-#' visual_colors(
-#'   colors = c("#FF0000", "#00FF00", "#0000FF"),
-#'   names = c("Red", "Green", "Blue")
-#' )
-#'
-#' visual_colors(
-#'   colors = c("#FF0000", "#00FF00"),
-#'   names = c("(255, 0, 0)", "(0, 255, 0)")
-#' )
-#'
-#' visual_colors(thisplot::palette_list$Paired)
-#'
-#' # Use with ChineseColors
-#' cc <- ChineseColors()
-#' visual_colors(
-#'   colors = cc$blue[1:60],
-#'   title = "Chinese Blue Colors"
-#' )
 visual_colors <- function(
   colors,
   names = NULL,
@@ -49,6 +28,10 @@ visual_colors <- function(
   label_mode = c("auto", "chinese", "pinyin", "rgb", "hex")
 ) {
   label_mode <- match.arg(label_mode)
+  check_r("htmltools", strict = TRUE, verbose = FALSE)
+  html_raw <- thisutils::get_namespace_fun("htmltools", "HTML")
+  html_tags <- thisutils::get_namespace_fun("htmltools", "tags")
+  html_browsable <- thisutils::get_namespace_fun("htmltools", "browsable")
 
   if (is.null(colors) || length(colors) == 0) {
     log_message(
@@ -74,7 +57,11 @@ visual_colors <- function(
 
   text_color_for <- function(hex_color) {
     rgb <- grDevices::col2rgb(hex_color) / 255
-    ifelse(0.299 * rgb[1, ] + 0.587 * rgb[2, ] + 0.114 * rgb[3, ] > 0.5, "#000000", "#FFFFFF")
+    ifelse(
+      0.299 * rgb[1, ] + 0.587 * rgb[2, ] + 0.114 * rgb[3, ] > 0.5,
+      "#000000",
+      "#FFFFFF"
+    )
   }
 
   is_chinese <- function(text) {
@@ -188,7 +175,7 @@ visual_colors <- function(
       if (length(chars) == 1) {
         return(chars[1])
       }
-      htmltools::HTML(paste(chars, collapse = "<br>"))
+      html_raw(paste(chars, collapse = "<br>"))
     } else {
       text
     }
@@ -196,12 +183,22 @@ visual_colors <- function(
 
   get_text_style <- function(text, text_color) {
     base_style <- paste0(
-      "color:", text_color, ";",
-      "font-size:", label_layout$font_size, "px;",
+      "color:",
+      text_color,
+      ";",
+      "font-size:",
+      label_layout$font_size,
+      "px;",
       "font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;",
-      "letter-spacing:", label_layout$letter_spacing, ";",
-      "line-height:", label_layout$line_height, ";",
-      "font-weight:", label_layout$font_weight, ";"
+      "letter-spacing:",
+      label_layout$letter_spacing,
+      ";",
+      "line-height:",
+      label_layout$line_height,
+      ";",
+      "font-weight:",
+      label_layout$font_weight,
+      ";"
     )
 
     if (identical(layout_mode, "chinese") && is_chinese(text)) {
@@ -216,7 +213,9 @@ visual_colors <- function(
       paste0(
         base_style,
         "display:block;",
-        "white-space:", label_layout$white_space, ";",
+        "white-space:",
+        label_layout$white_space,
+        ";",
         "writing-mode:vertical-rl;",
         "text-orientation:mixed;",
         "transform:rotate(180deg);",
@@ -227,10 +226,12 @@ visual_colors <- function(
   }
 
   idx_list <- split(
-    seq_len(n_colors), ceiling(seq_len(n_colors) / num_per_row)
+    seq_len(n_colors),
+    ceiling(seq_len(n_colors) / num_per_row)
   )
   rows_html <- lapply(
-    idx_list, function(idxs) {
+    idx_list,
+    function(idxs) {
       cells <- lapply(idxs, function(i) {
         text_color <- text_color_for(colors[i])
         text_style <- get_text_style(display_names[i], text_color)
@@ -247,16 +248,28 @@ visual_colors <- function(
         )
         container_style <- container_base
 
-        htmltools::tags$td(
+        html_tags$td(
           style = paste0(
             "padding:2px 2px;",
-            "width:", cell_width_px, "px;",
-            "min-width:", cell_width_px, "px;",
-            "max-width:", cell_width_px, "px;",
-            "height:", cell_height_px, "px;",
-            "min-height:", cell_height_px, "px;",
+            "width:",
+            cell_width_px,
+            "px;",
+            "min-width:",
+            cell_width_px,
+            "px;",
+            "max-width:",
+            cell_width_px,
+            "px;",
+            "height:",
+            cell_height_px,
+            "px;",
+            "min-height:",
+            cell_height_px,
+            "px;",
             "border-radius:3px;",
-            "background:", colors[i], ";",
+            "background:",
+            colors[i],
+            ";",
             "box-shadow:0 1px 2px rgba(0,0,0,0.2);",
             "text-align:center;",
             "vertical-align:middle;",
@@ -264,9 +277,9 @@ visual_colors <- function(
             "overflow:hidden;",
             "box-sizing:border-box;"
           ),
-          htmltools::tags$div(
+          html_tags$div(
             style = container_style,
-            htmltools::tags$div(
+            html_tags$div(
               style = text_style,
               text_content
             )
@@ -277,14 +290,24 @@ visual_colors <- function(
       if (length(cells) < num_per_row) {
         empties <- replicate(
           num_per_row - length(cells),
-          htmltools::tags$td(
+          html_tags$td(
             style = paste0(
               "padding:2px 2px;",
-              "width:", cell_width_px, "px;",
-              "min-width:", cell_width_px, "px;",
-              "max-width:", cell_width_px, "px;",
-              "height:", cell_height_px, "px;",
-              "min-height:", cell_height_px, "px;",
+              "width:",
+              cell_width_px,
+              "px;",
+              "min-width:",
+              cell_width_px,
+              "px;",
+              "max-width:",
+              cell_width_px,
+              "px;",
+              "height:",
+              cell_height_px,
+              "px;",
+              "min-height:",
+              cell_height_px,
+              "px;",
               "border-radius:3px;",
               "background:transparent;",
               "text-align:center;",
@@ -297,13 +320,13 @@ visual_colors <- function(
         cells <- c(cells, empties)
       }
 
-      htmltools::tags$tr(cells)
+      html_tags$tr(cells)
     }
   )
 
   header <- NULL
   if (!is.null(title)) {
-    header <- htmltools::tags$div(
+    header <- html_tags$div(
       style = paste0(
         "font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;",
         "font-size:13px;font-weight:600;",
@@ -313,7 +336,7 @@ visual_colors <- function(
     )
   }
 
-  table_html <- htmltools::tags$div(
+  table_html <- html_tags$div(
     style = paste0(
       "background:transparent;",
       "padding:12px;",
@@ -324,14 +347,14 @@ visual_colors <- function(
       "overflow-x:auto;"
     ),
     header,
-    htmltools::tags$table(
+    html_tags$table(
       style = "border-collapse:separate;border-spacing:3px;",
-      htmltools::tags$tbody(rows_html)
+      html_tags$tbody(rows_html)
     )
   )
 
   if (check_ci_env()) {
-    htmltools::browsable(table_html)
+    html_browsable(table_html)
   } else {
     invisible(table_html)
   }

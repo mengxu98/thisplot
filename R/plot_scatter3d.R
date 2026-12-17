@@ -25,27 +25,8 @@
 #' @param width,height Optional widget dimensions in pixels.
 #' @return A Plotly htmlwidget. Add traces with [plotly::add_trace()] or change
 #'   its layout with [plotly::layout()].
-#' @seealso [plot_scatter()], [DimDataPlot()]
+#' @seealso [plot_scatter()], [plot_dim_data()]
 #' @export
-#' @examples
-#' points <- data.frame(
-#'   x = c(0, 1, 2, 0, 1, 2),
-#'   y = c(0, 0.5, 0, 1, 1.5, 1),
-#'   z = c(0, 0.5, 1, 1.5, 2, 2.5),
-#'   group = factor(rep(c("A", "B"), each = 3)),
-#'   value = seq_len(6)
-#' )
-#' plot_scatter3d(
-#'   points,
-#'   color = points$group,
-#'   colors = palette_colors(x = c("A", "B"), palette = "Chinese")
-#' )
-#' plot_scatter3d(
-#'   points,
-#'   marker = list(color = points$value, size = 3, showscale = TRUE),
-#'   highlight = points[c(1, 5), ],
-#'   title = "Continuous values with highlighted observations"
-#' )
 plot_scatter3d <- function(
   data,
   x = "x",
@@ -68,9 +49,15 @@ plot_scatter3d <- function(
   width = NULL,
   height = NULL
 ) {
-  if (!all(vapply(list(x, y, z), function(column) {
-    is.character(column) && length(column) == 1L && !is.na(column)
-  }, logical(1)))) {
+  if (
+    !all(vapply(
+      list(x, y, z),
+      function(column) {
+        is.character(column) && length(column) == 1L && !is.na(column)
+      },
+      logical(1)
+    ))
+  ) {
     thisutils::log_message(
       "{.arg x}, {.arg y}, and {.arg z} must each name one coordinate column",
       message_type = "error"
@@ -84,7 +71,8 @@ plot_scatter3d <- function(
   for (argument in names(frames)) {
     frame <- frames[[argument]]
     if (
-      !is.data.frame(frame) || !all(coordinates %in% names(frame)) ||
+      !is.data.frame(frame) ||
+        !all(coordinates %in% names(frame)) ||
         !all(vapply(frame[coordinates], is.numeric, logical(1)))
     ) {
       thisutils::log_message(
@@ -151,11 +139,14 @@ plot_scatter3d <- function(
   if (!is.null(font)) {
     layout_args$font <- font
   }
-  layout_args <- c(layout_args, list(
-    showlegend = TRUE,
-    legend = legend,
-    scene = scene,
-    autosize = FALSE
-  ))
+  layout_args <- c(
+    layout_args,
+    list(
+      showlegend = TRUE,
+      legend = legend,
+      scene = scene,
+      autosize = FALSE
+    )
+  )
   do.call(layout, layout_args)
 }

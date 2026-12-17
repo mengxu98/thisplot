@@ -82,8 +82,13 @@ plot_scatter <- function(
   grouped <- ncol(data) >= 3L
   if (grouped) {
     plot_data$cluster <- as.character(data[[3]])
-    plot_data$cluster[is.na(plot_data$cluster) | !nzchar(plot_data$cluster)] <- "NA"
-    plot_data$cluster <- factor(plot_data$cluster, levels = unique(plot_data$cluster))
+    plot_data$cluster[
+      is.na(plot_data$cluster) | !nzchar(plot_data$cluster)
+    ] <- "NA"
+    plot_data$cluster <- factor(
+      plot_data$cluster,
+      levels = unique(plot_data$cluster)
+    )
     group_colors <- palette_colors(
       levels(plot_data$cluster),
       palette = palette,
@@ -91,7 +96,10 @@ plot_scatter <- function(
       type = "discrete",
       matched = TRUE
     )
-    p <- ggplot(plot_data, aes(x = .data$x, y = .data$y, color = .data$cluster)) +
+    p <- ggplot(
+      plot_data,
+      aes(x = .data$x, y = .data$y, color = .data$cluster)
+    ) +
       geom_point() +
       geom_smooth(
         method = smoothing_method,
@@ -112,12 +120,23 @@ plot_scatter <- function(
     p <- ggplot(plot_data, aes(x = .data$x, y = .data$y))
     if (
       isTRUE(pointdensity) &&
-        requireNamespace("ggpointdensity", quietly = TRUE)
+        isTRUE(check_pkg_status("ggpointdensity"))
     ) {
-      density_colors <- palette_colors(palette = palette, palcolor = palcolor, n = 100)
+      geom_pointdensity_fn <- get_namespace_fun(
+        "ggpointdensity",
+        "geom_pointdensity"
+      )
+      density_colors <- palette_colors(
+        palette = palette,
+        palcolor = palcolor,
+        n = 100
+      )
       p <- p +
-        ggpointdensity::geom_pointdensity() +
-        ggplot2::scale_color_gradientn(colours = density_colors, name = legend.title)
+        geom_pointdensity_fn() +
+        ggplot2::scale_color_gradientn(
+          colours = density_colors,
+          name = legend.title
+        )
     } else {
       p <- p + geom_point(color = point_color)
     }

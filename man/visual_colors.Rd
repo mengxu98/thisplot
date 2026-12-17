@@ -35,24 +35,3 @@ An HTML widget.
 \description{
 Display a grid of color swatches with optional names or color codes.
 }
-\examples{
-# Visualize a simple color palette
-visual_colors(
-  colors = c("#FF0000", "#00FF00", "#0000FF"),
-  names = c("Red", "Green", "Blue")
-)
-
-visual_colors(
-  colors = c("#FF0000", "#00FF00"),
-  names = c("(255, 0, 0)", "(0, 255, 0)")
-)
-
-visual_colors(thisplot::palette_list$Paired)
-
-# Use with ChineseColors
-cc <- ChineseColors()
-visual_colors(
-  colors = cc$blue[1:60],
-  title = "Chinese Blue Colors"
-)
-}

@@ -19,7 +19,10 @@ Rplots.pdf
 *.pyc
 README.html
 
+.claude
 .codex
+.codegraph
+.env
 config.toml
 .config.toml.lock
-..Rcheck/
+*.Rcheck

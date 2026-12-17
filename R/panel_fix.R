@@ -91,7 +91,8 @@ panel_fix <- function(
       },
       error = function(error) {
         log_message(
-          error, "\nCannot convert the x to a gtable object",
+          error,
+          "\nCannot convert the x to a gtable object",
           message_type = "error"
         )
       }
@@ -132,10 +133,16 @@ panel_fix <- function(
         verbose = verbose
       )
       for (j in geom_index) {
-        subgrob <- gtable$grobs[[i]][["children"]][[j]][["children"]][[1]][["children"]][[1]]
+        subgrob <- gtable$grobs[[i]][["children"]][[j]][["children"]][[1]][[
+          "children"
+        ]][[1]]
 
-        if (length(subgrob$grobs[[1]][["children"]]) > 0 &&
-          all(sapply(subgrob$grobs[[1]][["children"]], function(x) inherits(x, "recordedGrob")))) {
+        if (
+          length(subgrob$grobs[[1]][["children"]]) > 0 &&
+            all(sapply(subgrob$grobs[[1]][["children"]], function(x) {
+              inherits(x, "recordedGrob")
+            }))
+        ) {
           subgrob <- panel_fix_overall(
             x = subgrob$grobs[[1]][["children"]],
             width = width,
@@ -160,18 +167,22 @@ panel_fix <- function(
             depth = depth + 1
           )
         }
-        gtable$grobs[[i]][["children"]][[j]][["children"]][[1]][["children"]][[1]] <- subgrob
+        gtable$grobs[[i]][["children"]][[j]][["children"]][[1]][["children"]][[
+          1
+        ]] <- subgrob
       }
       sum_width <- grid::convertWidth(
         sum(subgrob[["widths"]]),
         unitTo = units,
         valueOnly = TRUE
-      ) / as.numeric(gtable$grobs[[i]][["children"]][[j]]$vp$width)
+      ) /
+        as.numeric(gtable$grobs[[i]][["children"]][[j]]$vp$width)
       sum_height <- grid::convertHeight(
         sum(subgrob[["heights"]]),
         unitTo = units,
         valueOnly = TRUE
-      ) / as.numeric(gtable$grobs[[i]][["children"]][[j]]$vp$height)
+      ) /
+        as.numeric(gtable$grobs[[i]][["children"]][[j]]$vp$height)
       gtable <- panel_fix_overall(
         gtable,
         panel_index = i,
@@ -188,8 +199,12 @@ panel_fix <- function(
         verbose = verbose
       )
       subgrob <- gtable$grobs[[i]]
-      if (length(subgrob[["children"]]) > 0 &&
-        all(sapply(subgrob[["children"]], function(x) inherits(x, "recordedGrob")))) {
+      if (
+        length(subgrob[["children"]]) > 0 &&
+          all(sapply(subgrob[["children"]], function(x) {
+            inherits(x, "recordedGrob")
+          }))
+      ) {
         subgrob <- panel_fix_overall(
           subgrob[["children"]],
           width = width,
@@ -227,11 +242,18 @@ panel_fix <- function(
       p_row <- c(layout$t[i], layout$b[i])
       p_col <- c(layout$l[i], layout$r[i])
       background_index <- grep(
-        pattern = "background", layout$name
+        pattern = "background",
+        layout$name
       )
-      background_index <- background_index[order(layout$z[background_index], decreasing = TRUE)]
+      background_index <- background_index[order(
+        layout$z[background_index],
+        decreasing = TRUE
+      )]
       for (bgi in background_index) {
-        if (all(p_row %in% layout[["rowranges"]][[bgi]]) && all(p_col %in% layout[["colranges"]][[bgi]])) {
+        if (
+          all(p_row %in% layout[["rowranges"]][[bgi]]) &&
+            all(p_col %in% layout[["colranges"]][[bgi]])
+        ) {
           p_background_index <- bgi
           break
         }
@@ -306,7 +328,8 @@ panel_fix <- function(
     p <- patchwork::wrap_plots(gtable) +
       theme(
         plot.background = element_rect(
-          fill = bg_color, color = bg_color
+          fill = bg_color,
+          color = bg_color
         )
       )
     if (units != "null") {
@@ -384,7 +407,8 @@ panel_fix_overall <- function(
       },
       error = function(error) {
         log_message(
-          error, "\nCannot convert the x to a gtable object",
+          error,
+          "\nCannot convert the x to a gtable object",
           message_type = "error"
         )
       }
@@ -397,8 +421,11 @@ panel_fix_overall <- function(
     non_zero <- grep(
       pattern = "zeroGrob",
       vapply(
-        gtable$grobs, as.character, character(1)
-      ), invert = TRUE
+        gtable$grobs,
+        as.character,
+        character(1)
+      ),
+      invert = TRUE
     )
     panel_index <- grep("panel|full", gtable[["layout"]][["name"]])
     panel_index <- intersect(panel_index, non_zero)
@@ -406,9 +433,12 @@ panel_fix_overall <- function(
   if (length(panel_index) == 0 && length(gtable$grobs) == 1) {
     panel_index <- 1
   }
-  if (!length(width) %in% c(0, 1, length(panel_index)) || !length(height) %in% c(0, 1, length(panel_index))) {
+  if (
+    !length(width) %in% c(0, 1, length(panel_index)) ||
+      !length(height) %in% c(0, 1, length(panel_index))
+  ) {
     log_message(
-      "The length of 'width' and 'height' must be 1 or the length of panels.",
+      "The length of {.arg width} and {.arg height} must be 1 or the length of panels",
       message_type = "error"
     )
   }
@@ -436,19 +466,29 @@ panel_fix_overall <- function(
           gtable[["layout"]][["r"]][index]
         ))
       )
-      w_comp[[i]] <- gtable[["widths"]][seq(min(panel_index_w[[i]]), max(panel_index_w[[i]]))]
-      h_comp[[i]] <- gtable[["heights"]][seq(min(panel_index_h[[i]]), max(panel_index_h[[i]]))]
+      w_comp[[i]] <- gtable[["widths"]][seq(
+        min(panel_index_w[[i]]),
+        max(panel_index_w[[i]])
+      )]
+      h_comp[[i]] <- gtable[["heights"]][seq(
+        min(panel_index_h[[i]]),
+        max(panel_index_h[[i]])
+      )]
 
       if (length(w_comp[[i]]) == 1) {
         w[[i]] <- w_comp[[i]]
-      } else if (length(w_comp[[i]]) > 1 && any(grid::unitType(w_comp[[i]]) == "null")) {
+      } else if (
+        length(w_comp[[i]]) > 1 && any(grid::unitType(w_comp[[i]]) == "null")
+      ) {
         w[[i]] <- grid::unit(1, units = "null")
       } else {
         w[[i]] <- sum(w_comp[[i]])
       }
       if (length(h_comp[[i]]) == 1) {
         h[[i]] <- h_comp[[i]]
-      } else if (length(h_comp[[i]]) > 1 && any(grid::unitType(h_comp[[i]]) == "null")) {
+      } else if (
+        length(h_comp[[i]]) > 1 && any(grid::unitType(h_comp[[i]]) == "null")
+      ) {
         h[[i]] <- grid::unit(1, units = "null")
       } else {
         h[[i]] <- sum(h_comp[[i]])
@@ -463,22 +503,30 @@ panel_fix_overall <- function(
 
   if (units != "null") {
     raw_w <- sapply(
-      w, function(x) {
+      w,
+      function(x) {
         grid::convertWidth(x, unitTo = units, valueOnly = TRUE)
       }
     )
     raw_h <- sapply(
-      h, function(x) {
+      h,
+      function(x) {
         grid::convertHeight(x, unitTo = units, valueOnly = TRUE)
       }
     )
     for (i in seq_along(w)) {
-      if (grid::unitType(w[[i]]) == "null" || grid::convertUnit(w[[i]], unitTo = "cm", valueOnly = TRUE) < 1e-10) {
+      if (
+        grid::unitType(w[[i]]) == "null" ||
+          grid::convertUnit(w[[i]], unitTo = "cm", valueOnly = TRUE) < 1e-10
+      ) {
         raw_w[i] <- 0
       }
     }
     for (i in seq_along(h)) {
-      if (grid::unitType(h[[i]]) == "null" || grid::convertUnit(h[[i]], unitTo = "cm", valueOnly = TRUE) < 1e-10) {
+      if (
+        grid::unitType(h[[i]]) == "null" ||
+          grid::convertUnit(h[[i]], unitTo = "cm", valueOnly = TRUE) < 1e-10
+      ) {
         raw_h[i] <- 0
       }
     }
@@ -489,9 +537,11 @@ panel_fix_overall <- function(
         raw_aspect <- raw_h / raw_w
       } else {
         raw_aspect <- grid::convertHeight(
-          grid::unit(1, "npc"), "cm",
+          grid::unit(1, "npc"),
+          "cm",
           valueOnly = TRUE
-        ) / grid::convertWidth(grid::unit(1, "npc"), "cm", valueOnly = TRUE)
+        ) /
+          grid::convertWidth(grid::unit(1, "npc"), "cm", valueOnly = TRUE)
       }
     }
 
@@ -500,11 +550,13 @@ panel_fix_overall <- function(
       height <- raw_h
       if (all(width == 0) && all(height == 0)) {
         width <- grid::convertWidth(
-          grid::unit(1, "npc"), units,
+          grid::unit(1, "npc"),
+          units,
           valueOnly = TRUE
         )
         height <- grid::convertHeight(
-          grid::unit(1, "npc"), units,
+          grid::unit(1, "npc"),
+          units,
           valueOnly = TRUE
         )
         if (isTRUE(gtable$respect)) {
@@ -557,14 +609,22 @@ panel_fix_overall <- function(
   for (i in seq_along(panel_index)) {
     if (!is.null(width)) {
       width_unit <- width[i] / length(w_comp[[i]])
-      gtable[["widths"]][seq(min(panel_index_w[[i]]), max(panel_index_w[[i]]))] <- rep(
-        grid::unit(width_unit, units = units), length(w_comp[[i]])
+      gtable[["widths"]][seq(
+        min(panel_index_w[[i]]),
+        max(panel_index_w[[i]])
+      )] <- rep(
+        grid::unit(width_unit, units = units),
+        length(w_comp[[i]])
       )
     }
     if (!is.null(height)) {
       height_unit <- height[i] / length(h_comp[[i]])
-      gtable[["heights"]][seq(min(panel_index_h[[i]]), max(panel_index_h[[i]]))] <- rep(
-        grid::unit(height_unit, units = units), length(h_comp[[i]])
+      gtable[["heights"]][seq(
+        min(panel_index_h[[i]]),
+        max(panel_index_h[[i]])
+      )] <- rep(
+        grid::unit(height_unit, units = units),
+        length(h_comp[[i]])
       )
     }
   }
@@ -586,13 +646,17 @@ panel_fix_overall <- function(
       for (j in seq_along(g[["children"]])) {
         child <- g[["children"]][[j]]
         child_nm <- names(g[["children"]])[j]
-        if (!is.null(child$vp) ||
-          any(grepl("(text)|(label)", child_nm)) ||
-          any(grepl("(text)|(segments)|(legend)", class(child$list[[1]])))) {
+        if (
+          !is.null(child$vp) ||
+            any(grepl("(text)|(label)", child_nm)) ||
+            any(grepl("(text)|(segments)|(legend)", class(child$list[[1]])))
+        ) {
           zero <- ggplot2::zeroGrob()
           zero$name <- g[["children"]][[j]]$name
           g[["children"]][[j]] <- zero
-        } else if (inherits(child$list[[1]], "grob") || is.null(child$list[[1]])) {
+        } else if (
+          inherits(child$list[[1]], "grob") || is.null(child$list[[1]])
+        ) {
           g_new[["children"]][[j]] <- ggplot2::zeroGrob()
         }
       }
@@ -628,7 +692,8 @@ panel_fix_overall <- function(
     p <- patchwork::wrap_plots(gtable) +
       theme(
         plot.background = element_rect(
-          fill = bg_color, color = bg_color
+          fill = bg_color,
+          color = bg_color
         )
       )
     if (units != "null") {

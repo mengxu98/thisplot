@@ -31,16 +31,6 @@
 #'   when `color` is `NULL`. Add the list to a ggplot with `+`.
 #' @seealso [compute_velocity_on_grid()]
 #' @export
-#' @examples
-#' coordinates <- seq(-2, 2, length.out = 16)
-#' x_grid <- rbind(coordinates, coordinates)
-#' v_grid <- array(0, dim = c(2, 16, 16))
-#' v_grid[1, , ] <- outer(-coordinates, rep(1, 16))
-#' v_grid[2, , ] <- outer(rep(1, 16), coordinates)
-#' ggplot2::ggplot() +
-#'   streamline_layers(x_grid, v_grid, L = 2, n = 8) +
-#'   ggplot2::coord_equal() +
-#'   theme_this()
 streamline_layers <- function(
   x_grid,
   v_grid,
@@ -60,8 +50,10 @@ streamline_layers <- function(
   legend.title = "Velocity"
 ) {
   if (
-    !is.matrix(x_grid) || !is.numeric(x_grid) ||
-      nrow(x_grid) != 2L || ncol(x_grid) < 1L
+    !is.matrix(x_grid) ||
+      !is.numeric(x_grid) ||
+      nrow(x_grid) != 2L ||
+      ncol(x_grid) < 1L
   ) {
     thisutils::log_message(
       "{.arg x_grid} must be a numeric matrix with two rows and at least one column",
@@ -82,8 +74,8 @@ streamline_layers <- function(
 
   data <- expand.grid(x_grid[1, ], x_grid[2, ])
   colnames(data) <- c("x", "y")
-  data$u <- reshape2::melt(base::t(v_grid[1, , ]))$value
-  data$v <- reshape2::melt(base::t(v_grid[2, , ]))$value
+  data$u <- as.vector(base::t(v_grid[1, , ]))
+  data$v <- as.vector(base::t(v_grid[2, , ]))
   data[is.na(data)] <- 0
 
   common <- list(
@@ -97,54 +89,86 @@ streamline_layers <- function(
     linejoin = "mitre",
     inherit.aes = FALSE
   )
-  background <- do.call(geom_streamline, c(common, list(
-    linewidth = max(linewidth, na.rm = TRUE) + bg.stroke,
-    color = bg.color,
-    alpha = alpha,
-    arrow.type = "closed",
-    arrow.angle = arrow.angle
-  )))
+  background <- do.call(
+    geom_streamline,
+    c(
+      common,
+      list(
+        linewidth = max(linewidth, na.rm = TRUE) + bg.stroke,
+        color = bg.color,
+        alpha = alpha,
+        arrow.type = "closed",
+        arrow.angle = arrow.angle
+      )
+    )
+  )
   if (!is.null(color)) {
-    foreground <- do.call(geom_streamline, c(common, list(
-      linewidth = max(linewidth, na.rm = TRUE),
-      color = color,
-      alpha = alpha,
-      arrow.type = "closed",
-      arrow.angle = arrow.angle
-    )))
+    foreground <- do.call(
+      geom_streamline,
+      c(
+        common,
+        list(
+          linewidth = max(linewidth, na.rm = TRUE),
+          color = color,
+          alpha = alpha,
+          arrow.type = "closed",
+          arrow.angle = arrow.angle
+        )
+      )
+    )
   } else {
     magnitude <- common
     magnitude$mapping <- ggplot2::aes(
-      x = x, y = y, dx = .data$u, dy = .data$v,
+      x = x,
+      y = y,
+      dx = .data$u,
+      dy = .data$v,
       linewidth = ggplot2::after_stat(.data$step),
-      color = sqrt(ggplot2::after_stat(.data$dx)^2 + ggplot2::after_stat(.data$dy)^2)
+      color = sqrt(
+        ggplot2::after_stat(.data$dx)^2 + ggplot2::after_stat(.data$dy)^2
+      )
     )
-    foreground <- do.call(geom_streamline, c(magnitude, list(
-      alpha = alpha,
-      arrow = NULL
-    )))
+    foreground <- do.call(
+      geom_streamline,
+      c(
+        magnitude,
+        list(
+          alpha = alpha,
+          arrow = NULL
+        )
+      )
+    )
   }
-  arrows <- do.call(geom_streamline, c(common, list(
-    linetype = 0,
-    color = arrow.color,
-    arrow.type = "closed",
-    arrow.angle = arrow.angle
-  )))
+  arrows <- do.call(
+    geom_streamline,
+    c(
+      common,
+      list(
+        linetype = 0,
+        color = arrow.color,
+        arrow.type = "closed",
+        arrow.angle = arrow.angle
+      )
+    )
+  )
   layers <- list(background, foreground, arrows)
   if (is.null(color)) {
-    layers <- c(layers, list(
-      ggplot2::scale_color_gradientn(
-        name = legend.title,
-        colors = palette_colors(palette = palette, palcolor = palcolor),
-        guide = ggplot2::guide_colorbar(
-          frame.colour = "black",
-          ticks.colour = "black",
-          title.hjust = 0,
-          order = 1
-        )
-      ),
-      ggplot2::scale_linewidth(range = range(linewidth), guide = "none")
-    ))
+    layers <- c(
+      layers,
+      list(
+        ggplot2::scale_color_gradientn(
+          name = legend.title,
+          colors = palette_colors(palette = palette, palcolor = palcolor),
+          guide = ggplot2::guide_colorbar(
+            frame.colour = "black",
+            ticks.colour = "black",
+            title.hjust = 0,
+            order = 1
+          )
+        ),
+        ggplot2::scale_linewidth(range = range(linewidth), guide = "none")
+      )
+    )
   }
   layers
 }

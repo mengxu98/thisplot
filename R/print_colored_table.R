@@ -122,10 +122,9 @@ print_colored_table <- function(
       list(column = column, per_row = per_row)
     })
   }
-  use_color <- (
-    isTRUE(getOption("thisplot.colors", FALSE)) ||
-      cli::num_ansi_colors() > 1L
-  ) && length(color_specs) > 0L
+  use_color <- (isTRUE(getOption("thisplot.colors", FALSE)) ||
+    cli::num_ansi_colors() > 1L) &&
+    length(color_specs) > 0L
 
   plain <- vapply(
     colnames(x),

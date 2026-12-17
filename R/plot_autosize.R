@@ -57,40 +57,85 @@ plot_autosize <- function(
   verbose = FALSE
 ) {
   for (value in list(panel_width, panel_height, dpi)) {
-    if (!is.numeric(value) || length(value) != 1 || is.na(value) || value <= 0) {
-      thisutils::log_message("Panel dimensions and dpi must be positive numbers.", message_type = "error")
+    if (
+      !is.numeric(value) || length(value) != 1 || is.na(value) || value <= 0
+    ) {
+      thisutils::log_message(
+        "Panel dimensions and {.arg dpi} must be positive numbers",
+        message_type = "error"
+      )
     }
   }
-  if (!is.numeric(margin) || length(margin) != 1 || is.na(margin) || margin < 0) {
-    thisutils::log_message("`margin` must be a non-negative number.", message_type = "error")
+  if (
+    !is.numeric(margin) || length(margin) != 1 || is.na(margin) || margin < 0
+  ) {
+    thisutils::log_message(
+      "{.arg margin} must be a non-negative number",
+      message_type = "error"
+    )
   }
-  if (!is.logical(label_autosize) || length(label_autosize) != 1 || is.na(label_autosize)) {
-    thisutils::log_message("`label_autosize` must be `TRUE` or `FALSE`.", message_type = "error")
+  if (
+    !is.logical(label_autosize) ||
+      length(label_autosize) != 1 ||
+      is.na(label_autosize)
+  ) {
+    thisutils::log_message(
+      "{.arg label_autosize} must be {.val TRUE} or {.val FALSE}",
+      message_type = "error"
+    )
   }
-  if (!is.null(base_size) &&
-    !(is.character(base_size) && length(base_size) == 1 && identical(base_size, "auto")) &&
-    !(is.numeric(base_size) && length(base_size) == 1 && is.finite(base_size) && base_size > 0)) {
-    thisutils::log_message("`base_size` must be `\"auto\"`, `NULL`, or a positive point size.", message_type = "error")
+  if (
+    !is.null(base_size) &&
+      !(is.character(base_size) &&
+        length(base_size) == 1 &&
+        identical(base_size, "auto")) &&
+      !(is.numeric(base_size) &&
+        length(base_size) == 1 &&
+        is.finite(base_size) &&
+        base_size > 0)
+  ) {
+    thisutils::log_message(
+      "{.arg base_size} must be {.val auto}, {.val NULL}, or a positive point size",
+      message_type = "error"
+    )
   }
   active_device <- grDevices::dev.cur()
   measurement_device <- NULL
   measurement_file <- NULL
-  on.exit({
-    if (!is.null(measurement_device) && measurement_device %in% grDevices::dev.list()) {
-      grDevices::dev.off(measurement_device)
-    }
-    if (!is.null(measurement_file)) unlink(measurement_file)
-    if (active_device %in% grDevices::dev.list()) grDevices::dev.set(active_device)
-  }, add = TRUE)
+  on.exit(
+    {
+      if (
+        !is.null(measurement_device) &&
+          measurement_device %in% grDevices::dev.list()
+      ) {
+        grDevices::dev.off(measurement_device)
+      }
+      if (!is.null(measurement_file)) {
+        unlink(measurement_file)
+      }
+      if (active_device %in% grDevices::dev.list()) {
+        grDevices::dev.set(active_device)
+      }
+    },
+    add = TRUE
+  )
   if (active_device == 1L) {
     grDevices::pdf(NULL)
   } else {
     device_size <- grDevices::dev.size("in")
     if (identical(names(active_device), "pdf") || !capabilities("cairo")) {
-      grDevices::pdf(NULL, width = device_size[[1L]], height = device_size[[2L]])
+      grDevices::pdf(
+        NULL,
+        width = device_size[[1L]],
+        height = device_size[[2L]]
+      )
     } else {
       measurement_file <- tempfile(fileext = ".pdf")
-      grDevices::cairo_pdf(measurement_file, width = device_size[[1L]], height = device_size[[2L]])
+      grDevices::cairo_pdf(
+        measurement_file,
+        width = device_size[[1L]],
+        height = device_size[[2L]]
+      )
     }
   }
   measurement_device <- grDevices::dev.cur()
@@ -113,7 +158,15 @@ plot_autosize <- function(
       units = units
     )
     return(autosize_preserve(
-      x, size, panel_width, panel_height, units, text_scale, text_base_pt, save, dpi
+      x,
+      size,
+      panel_width,
+      panel_height,
+      units,
+      text_scale,
+      text_base_pt,
+      save,
+      dpi
     ))
   }
 
@@ -126,7 +179,15 @@ plot_autosize <- function(
       units = units
     )
     return(autosize_preserve(
-      x, size, panel_width, panel_height, units, text_scale, text_base_pt, save, dpi
+      x,
+      size,
+      panel_width,
+      panel_height,
+      units,
+      text_scale,
+      text_base_pt,
+      save,
+      dpi
     ))
   }
 
@@ -146,13 +207,25 @@ plot_autosize <- function(
       panel_width <- size[["panel_width"]]
       panel_height <- panel_width * aspect
       return(autosize_preserve(
-        x, size, panel_width, panel_height, units, text_scale, text_base_pt, save, dpi
+        x,
+        size,
+        panel_width,
+        panel_height,
+        units,
+        text_scale,
+        text_base_pt,
+        save,
+        dpi
       ))
     }
     panel_width <- panel_width * text_scale[["width"]]
     panel_height <- panel_height * text_scale[["height"]]
     size <- autosize_content_size(
-      x, width = panel_width, height = panel_height, margin = margin, units = units
+      x,
+      width = panel_width,
+      height = panel_height,
+      margin = margin,
+      units = units
     )
     panel_width <- size[["width"]]
     panel_height <- size[["height"]]
@@ -231,35 +304,84 @@ plot_autocompose <- function(
     plots <- list(plots)
   }
   if (!is.list(plots) || !length(plots)) {
-    thisutils::log_message("`plots` must be a plot or a non-empty list of plots.", message_type = "error")
+    thisutils::log_message(
+      "{.arg plots} must be a plot or a non-empty list of plots",
+      message_type = "error"
+    )
   }
   for (value in list(ncol, nrow)) {
-    if (!is.null(value) &&
-      (!is.numeric(value) || length(value) != 1 || !is.finite(value) ||
-        value < 1 || value != as.integer(value))) {
-      thisutils::log_message("`ncol` and `nrow` must be positive whole numbers.", message_type = "error")
+    if (
+      !is.null(value) &&
+        (!is.numeric(value) ||
+          length(value) != 1 ||
+          !is.finite(value) ||
+          value < 1 ||
+          value != as.integer(value))
+    ) {
+      thisutils::log_message(
+        "{.arg ncol} and {.arg nrow} must be positive whole numbers",
+        message_type = "error"
+      )
     }
   }
-  if (!is.logical(label_autosize) || length(label_autosize) != 1 || is.na(label_autosize)) {
-    thisutils::log_message("`label_autosize` must be `TRUE` or `FALSE`.", message_type = "error")
+  if (
+    !is.logical(label_autosize) ||
+      length(label_autosize) != 1 ||
+      is.na(label_autosize)
+  ) {
+    thisutils::log_message(
+      "{.arg label_autosize} must be {.val TRUE} or {.val FALSE}",
+      message_type = "error"
+    )
   }
-  if (!is.numeric(target_aspect) || length(target_aspect) != 1 ||
-    !is.finite(target_aspect) || target_aspect <= 0) {
-    thisutils::log_message("`target_aspect` must be a positive number.", message_type = "error")
+  if (
+    !is.numeric(target_aspect) ||
+      length(target_aspect) != 1 ||
+      !is.finite(target_aspect) ||
+      target_aspect <= 0
+  ) {
+    thisutils::log_message(
+      "{.arg target_aspect} must be a positive number",
+      message_type = "error"
+    )
   }
-  if (!is.null(target_width) &&
-    (!is.numeric(target_width) || length(target_width) != 1 ||
-      !is.finite(target_width) || target_width <= 0)) {
-    thisutils::log_message("`target_width` must be a positive number.", message_type = "error")
+  if (
+    !is.null(target_width) &&
+      (!is.numeric(target_width) ||
+        length(target_width) != 1 ||
+        !is.finite(target_width) ||
+        target_width <= 0)
+  ) {
+    thisutils::log_message(
+      "{.arg target_width} must be a positive number",
+      message_type = "error"
+    )
   }
-  if (!is.numeric(gutter) || length(gutter) != 1 ||
-    !is.finite(gutter) || gutter < 0) {
-    thisutils::log_message("`gutter` must be a non-negative number.", message_type = "error")
+  if (
+    !is.numeric(gutter) ||
+      length(gutter) != 1 ||
+      !is.finite(gutter) ||
+      gutter < 0
+  ) {
+    thisutils::log_message(
+      "{.arg gutter} must be a non-negative number",
+      message_type = "error"
+    )
   }
-  if (!is.null(base_size) &&
-    !(is.character(base_size) && length(base_size) == 1 && identical(base_size, "auto")) &&
-    !(is.numeric(base_size) && length(base_size) == 1 && is.finite(base_size) && base_size > 0)) {
-    thisutils::log_message("`base_size` must be `\"auto\"`, `NULL`, or a positive point size.", message_type = "error")
+  if (
+    !is.null(base_size) &&
+      !(is.character(base_size) &&
+        length(base_size) == 1 &&
+        identical(base_size, "auto")) &&
+      !(is.numeric(base_size) &&
+        length(base_size) == 1 &&
+        is.finite(base_size) &&
+        base_size > 0)
+  ) {
+    thisutils::log_message(
+      "{.arg base_size} must be {.val auto}, {.val NULL}, or a positive point size",
+      message_type = "error"
+    )
   }
   n <- length(plots)
   combined <- patchwork::wrap_plots(plots)
@@ -286,18 +408,33 @@ plot_autocompose <- function(
     )
   })
   widths <- vapply(fitted, function(plot) attr(plot, "size")$width, numeric(1))
-  heights <- vapply(fitted, function(plot) attr(plot, "size")$height, numeric(1))
+  heights <- vapply(
+    fitted,
+    function(plot) attr(plot, "size")$height,
+    numeric(1)
+  )
   grobs <- lapply(fitted, function(plot) {
     grob <- if (grid::is.grob(plot)) plot else as_grob(plot)
     if (!grid::is.grob(grob)) {
-      thisutils::log_message("Every item in `plots` must be drawable.", message_type = "error")
+      thisutils::log_message(
+        "Every item in {.arg plots} must be drawable",
+        message_type = "error"
+      )
     }
     grob
   })
 
-  publication <- identical(layout, "publication") && is.null(ncol) && is.null(nrow)
+  publication <- identical(layout, "publication") &&
+    is.null(ncol) &&
+    is.null(nrow)
   packed <- if (publication) {
-    autosize_compose_publication(widths, heights, target_aspect, gutter, target_width)
+    autosize_compose_publication(
+      widths,
+      heights,
+      target_aspect,
+      gutter,
+      target_width
+    )
   } else {
     NULL
   }
@@ -308,8 +445,14 @@ plot_autocompose <- function(
       grid::grobTree(
         grobs[[i]],
         vp = grid::viewport(
-          x = grid::unit((packed$x[[i]] + widths[[i]] / 2) / canvas_width, "npc"),
-          y = grid::unit((canvas_height - packed$y[[i]] - heights[[i]] / 2) / canvas_height, "npc"),
+          x = grid::unit(
+            (packed$x[[i]] + widths[[i]] / 2) / canvas_width,
+            "npc"
+          ),
+          y = grid::unit(
+            (canvas_height - packed$y[[i]] - heights[[i]] / 2) / canvas_height,
+            "npc"
+          ),
           width = grid::unit(widths[[i]] / canvas_width, "npc"),
           height = grid::unit(heights[[i]] / canvas_height, "npc")
         )
@@ -333,7 +476,12 @@ plot_autocompose <- function(
   } else {
     layout_score <- NA_real_
     if (is.null(ncol) && is.null(nrow)) {
-      selected <- autosize_compose_layout(widths, heights, target_aspect, target_width)
+      selected <- autosize_compose_layout(
+        widths,
+        heights,
+        target_aspect,
+        target_width
+      )
       ncol <- selected[["ncol"]]
       nrow <- selected[["nrow"]]
       layout_score <- selected[["score"]]
@@ -345,33 +493,54 @@ plot_autocompose <- function(
       nrow <- ceiling(n / ncol)
     }
     if (ncol * nrow < n) {
-      thisutils::log_message("`ncol * nrow` must fit all plots.", message_type = "error")
+      thisutils::log_message(
+        "{.code ncol * nrow} must fit all plots",
+        message_type = "error"
+      )
     }
 
     component_rows <- (seq_len(n) - 1L) %/% ncol + 1L
     component_cols <- (seq_len(n) - 1L) %% ncol + 1L
-    row_heights <- vapply(seq_len(nrow), function(i) {
-      values <- heights[component_rows == i]
-      if (length(values)) max(values) else panel_height
-    }, numeric(1))
-    row_widths <- vapply(seq_len(nrow), function(i) {
-      sum(widths[component_rows == i])
-    }, numeric(1))
+    row_heights <- vapply(
+      seq_len(nrow),
+      function(i) {
+        values <- heights[component_rows == i]
+        if (length(values)) max(values) else panel_height
+      },
+      numeric(1)
+    )
+    row_widths <- vapply(
+      seq_len(nrow),
+      function(i) {
+        sum(widths[component_rows == i])
+      },
+      numeric(1)
+    )
     canvas_width <- max(row_widths)
     canvas_height <- sum(row_heights)
     row_x <- (canvas_width - row_widths) / 2
     row_y <- canvas_height - cumsum(row_heights) + row_heights / 2
-    component_x <- vapply(seq_len(n), function(i) {
-      row <- component_rows[[i]]
-      row_x[[row]] + sum(widths[component_rows == row & seq_len(n) < i])
-    }, numeric(1))
+    component_x <- vapply(
+      seq_len(n),
+      function(i) {
+        row <- component_rows[[i]]
+        row_x[[row]] + sum(widths[component_rows == row & seq_len(n) < i])
+      },
+      numeric(1)
+    )
     component_y <- row_y[component_rows] - heights / 2
     cells <- lapply(seq_len(n), function(i) {
       grid::grobTree(
         grobs[[i]],
         vp = grid::viewport(
-          x = grid::unit((component_x[[i]] + widths[[i]] / 2) / canvas_width, "npc"),
-          y = grid::unit((component_y[[i]] + heights[[i]] / 2) / canvas_height, "npc"),
+          x = grid::unit(
+            (component_x[[i]] + widths[[i]] / 2) / canvas_width,
+            "npc"
+          ),
+          y = grid::unit(
+            (component_y[[i]] + heights[[i]] / 2) / canvas_height,
+            "npc"
+          ),
           width = grid::unit(widths[[i]] / canvas_width, "npc"),
           height = grid::unit(heights[[i]] / canvas_height, "npc")
         )
@@ -390,7 +559,8 @@ plot_autocompose <- function(
   out <- patchwork::wrap_elements(
     full = do.call(grid::grobTree, cells),
     clip = FALSE
-  ) + ggplot2::theme(plot.margin = ggplot2::margin(0, 0, 0, 0))
+  ) +
+    ggplot2::theme(plot.margin = ggplot2::margin(0, 0, 0, 0))
   out <- autosize_preserve(
     out,
     c(width = canvas_width, height = canvas_height),
@@ -416,7 +586,13 @@ plot_autocompose <- function(
   out
 }
 
-autosize_compose_publication <- function(widths, heights, target_aspect, gutter, target_width = NULL) {
+autosize_compose_publication <- function(
+  widths,
+  heights,
+  target_aspect,
+  gutter,
+  target_width = NULL
+) {
   n <- length(widths)
   # ponytail: publication figures are small; large grids use the ordered layout.
   if (n > 30) {
@@ -463,19 +639,26 @@ autosize_compose_publication <- function(widths, heights, target_aspect, gutter,
         next
       }
       packed$whitespace <- 1 - used_area / (packed$width * packed$height)
-      width_penalty <- if (!is.null(target_width) && packed$width > target_width + 1e-4) {
+      width_penalty <- if (
+        !is.null(target_width) && packed$width > target_width + 1e-4
+      ) {
         (packed$width - target_width) / target_width * 5
       } else {
         0
       }
       order_penalty <- if (identical(candidate_order, seq_len(n))) 0 else 0.04
       packed$score <- abs(log(packed$width / packed$height / target_aspect)) +
-        packed$whitespace + width_penalty + order_penalty
+        packed$whitespace +
+        width_penalty +
+        order_penalty
       packed$order <- candidate_order
       tied <- !is.null(best) &&
         isTRUE(all.equal(packed$score, best$score, tolerance = 1e-8))
-      if (is.null(best) || packed$score < best$score - 1e-8 ||
-        tied && packed$width * packed$height < best$width * best$height) {
+      if (
+        is.null(best) ||
+          packed$score < best$score - 1e-8 ||
+          tied && packed$width * packed$height < best$width * best$height
+      ) {
         best <- packed
       }
     }
@@ -483,7 +666,13 @@ autosize_compose_publication <- function(widths, heights, target_aspect, gutter,
   best
 }
 
-autosize_pack_rectangles <- function(widths, heights, canvas_width, order, gutter) {
+autosize_pack_rectangles <- function(
+  widths,
+  heights,
+  canvas_width,
+  order,
+  gutter
+) {
   n <- length(widths)
   packed_widths <- widths + gutter
   packed_heights <- heights + gutter
@@ -496,16 +685,21 @@ autosize_pack_rectangles <- function(widths, heights, canvas_width, order, gutte
     candidates <- candidates[order(candidates$y, candidates$x), , drop = FALSE]
     keep <- candidates$x + packed_widths[[i]] <= canvas_width + 1e-8
     if (length(placed)) {
-      keep <- keep & vapply(seq_len(nrow(candidates)), function(j) {
-        x <- candidates$x[[j]]
-        y <- candidates$y[[j]]
-        all(
-          x + packed_widths[[i]] <= positions[placed, 1] |
-            positions[placed, 1] + packed_widths[placed] <= x |
-            y + packed_heights[[i]] <= positions[placed, 2] |
-            positions[placed, 2] + packed_heights[placed] <= y
+      keep <- keep &
+        vapply(
+          seq_len(nrow(candidates)),
+          function(j) {
+            x <- candidates$x[[j]]
+            y <- candidates$y[[j]]
+            all(
+              x + packed_widths[[i]] <= positions[placed, 1] |
+                positions[placed, 1] + packed_widths[placed] <= x |
+                y + packed_heights[[i]] <= positions[placed, 2] |
+                positions[placed, 2] + packed_heights[placed] <= y
+            )
+          },
+          logical(1)
         )
-      }, logical(1))
     }
     if (!any(keep)) {
       return(NULL)
@@ -522,33 +716,54 @@ autosize_pack_rectangles <- function(widths, heights, canvas_width, order, gutte
   )
 }
 
-autosize_compose_layout <- function(widths, heights, target_aspect, target_width = NULL) {
+autosize_compose_layout <- function(
+  widths,
+  heights,
+  target_aspect,
+  target_width = NULL
+) {
   n <- length(widths)
   used_area <- sum(widths * heights)
-  candidates <- vapply(seq_len(n), function(ncol) {
-    nrow <- ceiling(n / ncol)
-    rows <- (seq_len(n) - 1L) %/% ncol + 1L
-    row_widths <- vapply(seq_len(nrow), function(i) {
-      sum(widths[rows == i])
-    }, numeric(1))
-    row_heights <- vapply(seq_len(nrow), function(i) {
-      max(heights[rows == i], 0)
-    }, numeric(1))
-    width <- max(row_widths)
-    height <- sum(row_heights)
-    whitespace <- 1 - used_area / (width * height)
-    width_penalty <- if (!is.null(target_width) && width > target_width + 1e-4) {
-      (width - target_width) / target_width * 5
-    } else {
-      0
-    }
-    score <- abs(log(width / height / target_aspect)) + whitespace + width_penalty
-    c(
-      ncol = ncol,
-      nrow = nrow,
-      score = score
-    )
-  }, numeric(3))
+  candidates <- vapply(
+    seq_len(n),
+    function(ncol) {
+      nrow <- ceiling(n / ncol)
+      rows <- (seq_len(n) - 1L) %/% ncol + 1L
+      row_widths <- vapply(
+        seq_len(nrow),
+        function(i) {
+          sum(widths[rows == i])
+        },
+        numeric(1)
+      )
+      row_heights <- vapply(
+        seq_len(nrow),
+        function(i) {
+          max(heights[rows == i], 0)
+        },
+        numeric(1)
+      )
+      width <- max(row_widths)
+      height <- sum(row_heights)
+      whitespace <- 1 - used_area / (width * height)
+      width_penalty <- if (
+        !is.null(target_width) && width > target_width + 1e-4
+      ) {
+        (width - target_width) / target_width * 5
+      } else {
+        0
+      }
+      score <- abs(log(width / height / target_aspect)) +
+        whitespace +
+        width_penalty
+      c(
+        ncol = ncol,
+        nrow = nrow,
+        score = score
+      )
+    },
+    numeric(3)
+  )
   candidates[, which.min(candidates["score", ])]
 }
 
@@ -575,7 +790,9 @@ autosize_preserve <- function(
     text_scale = text_scale,
     text_base_pt = text_base_pt
   )
-  if (!is.null(save) && is.character(save) && length(save) == 1 && nzchar(save)) {
+  if (
+    !is.null(save) && is.character(save) && length(save) == 1 && nzchar(save)
+  ) {
     dir.create(dirname(save), recursive = TRUE, showWarnings = FALSE)
     ggplot2::ggsave(
       filename = save,
@@ -590,21 +807,30 @@ autosize_preserve <- function(
   plot
 }
 
-autosize_nested_size <- function(plot, panel_width, panel_height, margin, units) {
+autosize_nested_size <- function(
+  plot,
+  panel_width,
+  panel_height,
+  margin,
+  units
+) {
   plots <- autosize_patchwork_plots(plot)
   if (!length(plots)) {
     return(c(width = panel_width, height = panel_height))
   }
   sizes <- lapply(plots, function(x) {
-    attr(plot_autosize(
-      x,
-      panel_width = panel_width,
-      panel_height = panel_height,
-      margin = margin,
-      units = units,
-      base_size = NULL,
-      label_autosize = FALSE
-    ), "size")
+    attr(
+      plot_autosize(
+        x,
+        panel_width = panel_width,
+        panel_height = panel_height,
+        margin = margin,
+        units = units,
+        base_size = NULL,
+        label_autosize = FALSE
+      ),
+      "size"
+    )
   })
   n <- length(sizes)
   widths <- vapply(sizes, `[[`, numeric(1), "width")
@@ -617,15 +843,23 @@ autosize_nested_size <- function(plot, panel_width, panel_height, margin, units)
     col_spans <- des$r[seq_len(n)] - des$l[seq_len(n)] + 1L
     row_spans <- des$b[seq_len(n)] - des$t[seq_len(n)] + 1L
 
-    col_min <- vapply(seq_len(ncol), function(col) {
-      active <- which(des$l[seq_len(n)] <= col & des$r[seq_len(n)] >= col)
-      if (length(active)) max(widths[active] / col_spans[active], 0) else 0
-    }, numeric(1))
+    col_min <- vapply(
+      seq_len(ncol),
+      function(col) {
+        active <- which(des$l[seq_len(n)] <= col & des$r[seq_len(n)] >= col)
+        if (length(active)) max(widths[active] / col_spans[active], 0) else 0
+      },
+      numeric(1)
+    )
 
-    row_min <- vapply(seq_len(nrow), function(row) {
-      active <- which(des$t[seq_len(n)] <= row & des$b[seq_len(n)] >= row)
-      if (length(active)) max(heights[active] / row_spans[active], 0) else 0
-    }, numeric(1))
+    row_min <- vapply(
+      seq_len(nrow),
+      function(row) {
+        active <- which(des$t[seq_len(n)] <= row & des$b[seq_len(n)] >= row)
+        if (length(active)) max(heights[active] / row_spans[active], 0) else 0
+      },
+      numeric(1)
+    )
 
     col_weight <- plot$patches$layout$widths
     row_weight <- plot$patches$layout$heights
@@ -653,10 +887,26 @@ autosize_nested_size <- function(plot, panel_width, panel_height, margin, units)
     nrow <- ceiling(n / ncol)
   }
   byrow <- !identical(plot$patches$layout$byrow, FALSE)
-  rows <- if (byrow) (seq_len(n) - 1L) %/% ncol + 1L else (seq_len(n) - 1L) %% nrow + 1L
-  cols <- if (byrow) (seq_len(n) - 1L) %% ncol + 1L else (seq_len(n) - 1L) %/% nrow + 1L
-  col_min <- vapply(seq_len(ncol), function(i) max(widths[cols == i], 0), numeric(1))
-  row_min <- vapply(seq_len(nrow), function(i) max(heights[rows == i], 0), numeric(1))
+  rows <- if (byrow) {
+    (seq_len(n) - 1L) %/% ncol + 1L
+  } else {
+    (seq_len(n) - 1L) %% nrow + 1L
+  }
+  cols <- if (byrow) {
+    (seq_len(n) - 1L) %% ncol + 1L
+  } else {
+    (seq_len(n) - 1L) %/% nrow + 1L
+  }
+  col_min <- vapply(
+    seq_len(ncol),
+    function(i) max(widths[cols == i], 0),
+    numeric(1)
+  )
+  row_min <- vapply(
+    seq_len(nrow),
+    function(i) max(heights[rows == i], 0),
+    numeric(1)
+  )
   col_weight <- plot$patches$layout$widths
   row_weight <- plot$patches$layout$heights
   if (!is.numeric(col_weight) || length(col_weight) != ncol) {
@@ -687,7 +937,11 @@ autosize_patchwork_needs_preserve <- function(plot) {
     return(FALSE)
   }
   layout <- plot$patches$layout
-  if (!is.null(layout$widths) || !is.null(layout$heights) || !is.null(layout$design)) {
+  if (
+    !is.null(layout$widths) ||
+      !is.null(layout$heights) ||
+      !is.null(layout$design)
+  ) {
     return(TRUE)
   }
   any(vapply(
@@ -722,7 +976,11 @@ autosize_unclip_wrapped <- function(plot) {
 autosize_theme_base <- function(plot) {
   theme <- ggplot2::theme_get() + plot$theme
   size <- ggplot2::calc_element("text", theme)$size
-  if (is.numeric(size) && length(size) == 1 && is.finite(size)) size else numeric(0)
+  if (is.numeric(size) && length(size) == 1 && is.finite(size)) {
+    size
+  } else {
+    numeric(0)
+  }
 }
 
 autosize_text_bases <- function(plot) {
@@ -789,7 +1047,10 @@ autosize_harmonize_text <- function(plot, base_size) {
       x$list$x <- scale_grob(x$list$x, factor)
     }
     if (!is.null(x$children)) {
-      x$children <- do.call(grid::gList, lapply(x$children, scale_grob, factor = factor))
+      x$children <- do.call(
+        grid::gList,
+        lapply(x$children, scale_grob, factor = factor)
+      )
     }
     if (!is.null(x$grobs)) {
       x$grobs <- lapply(x$grobs, scale_grob, factor = factor)
@@ -837,8 +1098,11 @@ autosize_harmonize_text <- function(plot, base_size) {
     overrides <- list()
     for (name in names(eff_theme)) {
       element <- eff_theme[[name]]
-      if (inherits(element, "element_text") &&
-        is.numeric(element$size) && !inherits(element$size, "rel")) {
+      if (
+        inherits(element, "element_text") &&
+          is.numeric(element$size) &&
+          !inherits(element$size, "rel")
+      ) {
         overrides[[name]] <- ggplot2::element_text(size = element$size * factor)
       }
     }
@@ -866,7 +1130,10 @@ autosize_panel_aspect <- function(plot) {
   index <- grep("^panel($|-)", gt$layout$name)[[1]]
   width <- gt$widths[gt$layout$l[[index]]:gt$layout$r[[index]]]
   height <- gt$heights[gt$layout$t[[index]]:gt$layout$b[[index]]]
-  if (!all(grid::unitType(width) == "null") || !all(grid::unitType(height) == "null")) {
+  if (
+    !all(grid::unitType(width) == "null") ||
+      !all(grid::unitType(height) == "null")
+  ) {
     return(NA_real_)
   }
   sum(as.numeric(height)) / sum(as.numeric(width))
@@ -889,13 +1156,23 @@ autosize_aspect_size <- function(plot, panel_width, margin, units) {
   body_width <- sum(as.numeric(gt$widths[panel_cols])) * width_scale
   body_height <- sum(as.numeric(gt$heights[panel_rows])) * width_scale
   fitted <- gt
-  fitted$widths[panel_cols] <- grid::unit(as.numeric(gt$widths[panel_cols]) * width_scale, units)
-  fitted$heights[panel_rows] <- grid::unit(as.numeric(gt$heights[panel_rows]) * width_scale, units)
+  fitted$widths[panel_cols] <- grid::unit(
+    as.numeric(gt$widths[panel_cols]) * width_scale,
+    units
+  )
+  fitted$heights[panel_rows] <- grid::unit(
+    as.numeric(gt$heights[panel_rows]) * width_scale,
+    units
+  )
   guide_scale <- max(autosize_guide_scale(fitted, units))
   fixed_widths <- gt$widths[grid::unitType(gt$widths) != "null"]
   fixed_heights <- gt$heights[grid::unitType(gt$heights) != "null"]
   fixed_width <- grid::convertWidth(sum(fixed_widths), units, valueOnly = TRUE)
-  fixed_height <- grid::convertHeight(sum(fixed_heights), units, valueOnly = TRUE)
+  fixed_height <- grid::convertHeight(
+    sum(fixed_heights),
+    units,
+    valueOnly = TRUE
+  )
   c(
     width = guide_scale * body_width + fixed_width + 2 * margin,
     height = guide_scale * body_height + fixed_height + 2 * margin,
@@ -903,16 +1180,40 @@ autosize_aspect_size <- function(plot, panel_width, margin, units) {
   )
 }
 
-autosize_wrapped_size <- function(plot, panel_width, panel_height, margin, units) {
+autosize_wrapped_size <- function(
+  plot,
+  panel_width,
+  panel_height,
+  margin,
+  units
+) {
   grob <- attr(plot, "grobs")$full
   if (inherits(grob, "gtable") && length(grob$widths) && length(grob$heights)) {
-    absolute <- c("mm", "cm", "inches", "points", "picas", "bigpts", "dida", "cicero", "scaledpts")
-    if (all(grid::unitType(grob$widths) %in% absolute) &&
-        all(grid::unitType(grob$heights) %in% absolute)) {
+    absolute <- c(
+      "mm",
+      "cm",
+      "inches",
+      "points",
+      "picas",
+      "bigpts",
+      "dida",
+      "cicero",
+      "scaledpts"
+    )
+    if (
+      all(grid::unitType(grob$widths) %in% absolute) &&
+        all(grid::unitType(grob$heights) %in% absolute)
+    ) {
       width <- grid::convertWidth(sum(grob$widths), units, valueOnly = TRUE)
       height <- grid::convertHeight(sum(grob$heights), units, valueOnly = TRUE)
       if (is.finite(width) && width > 0 && is.finite(height) && height > 0) {
-        return(c(width = max(width, panel_width), height = max(height, panel_height)) + 2 * margin)
+        return(
+          c(
+            width = max(width, panel_width),
+            height = max(height, panel_height)
+          ) +
+            2 * margin
+        )
       }
     }
   }
@@ -926,7 +1227,9 @@ autosize_wrapped_size <- function(plot, panel_width, panel_height, margin, units
     call <- if (is.call(child$expr)) as.character(child$expr[[1]]) else ""
     if (identical(call, "grid.draw")) {
       drawn[[length(drawn) + 1L]] <- child$list$x
-    } else if (identical(call, "pushViewport") && !is.null(child$list$vp$layout)) {
+    } else if (
+      identical(call, "pushViewport") && !is.null(child$list$vp$layout)
+    ) {
       layouts[[length(layouts) + 1L]] <- child$list$vp$layout
     }
   }
@@ -978,32 +1281,56 @@ autosize_wrapped_size <- function(plot, panel_width, panel_height, margin, units
     )
   )
   panel_width_mm <- grid::convertWidth(
-    grid::unit(panel_width, units), "mm",
+    grid::unit(panel_width, units),
+    "mm",
     valueOnly = TRUE
   )
   panel_height_mm <- grid::convertHeight(
-    grid::unit(panel_height, units), "mm",
+    grid::unit(panel_height, units),
+    "mm",
     valueOnly = TRUE
   )
-  margin_mm <- grid::convertWidth(grid::unit(margin, units), "mm", valueOnly = TRUE)
+  margin_mm <- grid::convertWidth(
+    grid::unit(margin, units),
+    "mm",
+    valueOnly = TRUE
+  )
 
   # ponytail: recorded grid grobs expose constraints, not a bounding box;
   # use readable cell sizes and keep panel_width/panel_height as calibration.
   matrix_width_mm <- min(columns * 7, panel_width_mm * 4)
   matrix_height_mm <- min(rows * 6, panel_height_mm * 4)
-  width_mm <- max(panel_width_mm, matrix_width_mm) + fixed_width + 2 * margin_mm + 2
+  width_mm <- max(panel_width_mm, matrix_width_mm) +
+    fixed_width +
+    2 * margin_mm +
+    2
   height_mm <- max(
     max(panel_height_mm, matrix_height_mm) + fixed_height,
     legend_height
-  ) + 2 * margin_mm + 10
+  ) +
+    2 * margin_mm +
+    10
   size_mm <- ceiling(c(width = width_mm, height = height_mm) / 5) * 5
   c(
-    width = grid::convertWidth(grid::unit(size_mm[["width"]], "mm"), units, valueOnly = TRUE),
-    height = grid::convertHeight(grid::unit(size_mm[["height"]], "mm"), units, valueOnly = TRUE)
+    width = grid::convertWidth(
+      grid::unit(size_mm[["width"]], "mm"),
+      units,
+      valueOnly = TRUE
+    ),
+    height = grid::convertHeight(
+      grid::unit(size_mm[["height"]], "mm"),
+      units,
+      valueOnly = TRUE
+    )
   )
 }
 
-autosize_label_text <- function(plot, panel_width, units, base_size = NA_real_) {
+autosize_label_text <- function(
+  plot,
+  panel_width,
+  units,
+  base_size = NA_real_
+) {
   if (!inherits(plot, "ggplot")) {
     return(plot)
   }
@@ -1043,7 +1370,8 @@ autosize_label_text <- function(plot, panel_width, units, base_size = NA_real_) 
     return(plot)
   }
   panel_width_mm <- grid::convertWidth(
-    grid::unit(panel_width, units), "mm",
+    grid::unit(panel_width, units),
+    "mm",
     valueOnly = TRUE
   )
   if (length(base_size) != 1 || !is.finite(base_size)) {
@@ -1077,7 +1405,8 @@ autosize_label_text <- function(plot, panel_width, units, base_size = NA_real_) 
       size_unit <- "mm"
     }
     current_mm <- grid::convertWidth(
-      grid::unit(current, size_unit), "mm",
+      grid::unit(current, size_unit),
+      "mm",
       valueOnly = TRUE
     )
     panel <- data$PANEL
@@ -1102,7 +1431,8 @@ autosize_label_text <- function(plot, panel_width, units, base_size = NA_real_) 
       next
     }
     target <- grid::convertWidth(
-      grid::unit(target_mm, "mm"), size_unit,
+      grid::unit(target_mm, "mm"),
+      size_unit,
       valueOnly = TRUE
     )
     aes_params <- layer$aes_params
@@ -1124,9 +1454,13 @@ autosize_text_scale <- function(plot) {
 
   built <- ggplot2::ggplot_build(plot)
   discrete <- function(scales) {
-    length(scales) && all(vapply(scales, function(scale) scale$is_discrete(), logical(1)))
+    length(scales) &&
+      all(vapply(scales, function(scale) scale$is_discrete(), logical(1)))
   }
-  if (discrete(built$layout$panel_scales_x) || discrete(built$layout$panel_scales_y)) {
+  if (
+    discrete(built$layout$panel_scales_x) ||
+      discrete(built$layout$panel_scales_y)
+  ) {
     return(c(width = 1, height = 1))
   }
   density <- lapply(built$data[text_layers], function(data) {
@@ -1139,8 +1473,16 @@ autosize_text_scale <- function(plot) {
     }
     labels <- split(as.character(data$label), panel)
     c(
-      labels = max(vapply(labels, function(x) sum(!is.na(x) & nzchar(x)), numeric(1))),
-      characters = max(vapply(labels, function(x) sum(nchar(x), na.rm = TRUE), numeric(1)))
+      labels = max(vapply(
+        labels,
+        function(x) sum(!is.na(x) & nzchar(x)),
+        numeric(1)
+      )),
+      characters = max(vapply(
+        labels,
+        function(x) sum(nchar(x), na.rm = TRUE),
+        numeric(1)
+      ))
     )
   })
   density <- do.call(rbind, density)
@@ -1170,7 +1512,9 @@ autosize_content_size <- function(plot, width, height, margin, units) {
     function(x) if (x$slot > 0) x$need / x$slot else 1,
     numeric(1)
   )
-  guides <- if (inherits(plot, "patchwork")) c(width = 1, height = 1) else {
+  guides <- if (inherits(plot, "patchwork")) {
+    c(width = 1, height = 1)
+  } else {
     autosize_guide_scale(gt, units)
   }
   c(
@@ -1182,11 +1526,15 @@ autosize_content_size <- function(plot, width, height, margin, units) {
 autosize_guide_scale <- function(gt, units) {
   layout <- gt$layout
   panels <- grep("^panel($|-)", layout$name)
-  guides <- which(layout$name %in% paste0("guide-box-", c("top", "bottom", "left", "right")))
+  guides <- which(
+    layout$name %in% paste0("guide-box-", c("top", "bottom", "left", "right"))
+  )
   scale <- c(width = 1, height = 1)
   for (i in guides) {
     guide <- gt$grobs[[i]]
-    if (inherits(guide, "zeroGrob")) next
+    if (inherits(guide, "zeroGrob")) {
+      next
+    }
     horizontal <- layout$name[i] %in% c("guide-box-top", "guide-box-bottom")
     if (horizontal) {
       convert <- grid::convertWidth
@@ -1205,12 +1553,19 @@ autosize_guide_scale <- function(gt, units) {
     }
     span <- seq.int(from[i], to[i])
     grow <- intersect(span, unlist(Map(seq.int, from[panels], to[panels])))
-    if (!length(grow)) next
+    if (!length(grow)) {
+      next
+    }
     available <- convert(sum(sizes[span]), units, valueOnly = TRUE)
     minimum <- convert(need, units, valueOnly = TRUE)
     if (minimum > available) {
       body <- convert(sum(sizes[grow]), units, valueOnly = TRUE)
-      if (body > 0) scale[[dimension]] <- max(scale[[dimension]], 1 + (minimum - available) / body)
+      if (body > 0) {
+        scale[[dimension]] <- max(
+          scale[[dimension]],
+          1 + (minimum - available) / body
+        )
+      }
     }
   }
   scale

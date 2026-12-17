@@ -22,6 +22,8 @@
 ^\.Rprofile$
 ^scripts$
 ^test$
-.codex
+^\.claude$
+^\.codex$
 ^\.codegraph$
+^\.env$
 ^\.reasonix$

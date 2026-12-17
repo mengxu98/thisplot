@@ -30,23 +30,24 @@ col2hex <- function(cname) {
 #'
 #' @examples
 #' colors <- c("red", "blue", "green")
-#' adjcolors(colors, 0.5)
+#' adjust_colors(colors, 0.5)
 #' ggplot2::alpha(colors, 0.5)
 #'
 #' show_palettes(
 #'   list(
 #'     "raw" = colors,
-#'     "adjcolors" = adjcolors(colors, 0.5),
+#'     "adjust_colors" = adjust_colors(colors, 0.5),
 #'     "ggplot2::alpha" = ggplot2::alpha(colors, 0.5)
 #'   )
 #' )
-adjcolors <- function(colors, alpha) {
+adjust_colors <- function(colors, alpha) {
   color_df <- as.data.frame(
     grDevices::col2rgb(colors) / 255
   )
   colors_out <- sapply(
-    color_df, function(color) {
-      color_rgb <- RGBA2RGB(list(color, alpha))
+    color_df,
+    function(color) {
+      color_rgb <- rgba_to_rgb(list(color, alpha))
       grDevices::rgb(color_rgb[1], color_rgb[2], color_rgb[3])
     }
   )
@@ -68,28 +69,28 @@ adjcolors <- function(colors, alpha) {
 #' blend <- c(
 #'   "red",
 #'   "green",
-#'   blendcolors(c("red", "green"),
+#'   blend_colors(c("red", "green"),
 #'     mode = "blend"
 #'   )
 #' )
 #' average <- c(
 #'   "red",
 #'   "green",
-#'   blendcolors(c("red", "green"),
+#'   blend_colors(c("red", "green"),
 #'     mode = "average"
 #'   )
 #' )
 #' screen <- c(
 #'   "red",
 #'   "green",
-#'   blendcolors(c("red", "green"),
+#'   blend_colors(c("red", "green"),
 #'     mode = "screen"
 #'   )
 #' )
 #' multiply <- c(
 #'   "red",
 #'   "green",
-#'   blendcolors(c("red", "green"),
+#'   blend_colors(c("red", "green"),
 #'     mode = "multiply"
 #'   )
 #' )
@@ -101,7 +102,7 @@ adjcolors <- function(colors, alpha) {
 #'     "multiply" = multiply
 #'   )
 #' )
-blendcolors <- function(
+blend_colors <- function(
   colors,
   mode = c("blend", "average", "screen", "multiply")
 ) {
@@ -119,13 +120,16 @@ blendcolors <- function(
     )
   )
   Clist <- lapply(
-    rgb, function(x) {
+    rgb,
+    function(x) {
       list(x, 1)
     }
   )
-  blend_color <- BlendRGBList(Clist, mode = mode)
+  blend_color <- blend_rgb_list(Clist, mode = mode)
   blend_color <- grDevices::rgb(
-    blend_color[1], blend_color[2], blend_color[3]
+    blend_color[1],
+    blend_color[2],
+    blend_color[3]
   )
   return(blend_color)
 }
@@ -144,7 +148,7 @@ blendcolors <- function(
 #' @return A numeric vector of RGB values.
 #'
 #' @export
-RGBA2RGB <- function(RGBA, BackGround = c(1, 1, 1)) {
+rgba_to_rgb <- function(RGBA, BackGround = c(1, 1, 1)) {
   A <- RGBA[[length(RGBA)]]
   RGB <- RGBA[[-length(RGBA)]] * A + BackGround * (1 - A)
   return(RGB)
@@ -166,7 +170,7 @@ RGBA2RGB <- function(RGBA, BackGround = c(1, 1, 1)) {
 #' @return A list containing the blended RGB values and alpha channel.
 #'
 #' @export
-Blend2Color <- function(C1, C2, mode = "blend") {
+blend_two_colors <- function(C1, C2, mode = "blend") {
   c1 <- C1[[1]]
   c1a <- C1[[2]]
   c2 <- C2[[1]]
@@ -209,7 +213,7 @@ Blend2Color <- function(C1, C2, mode = "blend") {
 #' @return A numeric vector of RGB values.
 #'
 #' @export
-BlendRGBList <- function(
+blend_rgb_list <- function(
   Clist,
   mode = "blend",
   RGB_BackGround = c(1, 1, 1)
@@ -227,7 +231,7 @@ BlendRGBList <- function(
       clist_use <- append(
         clist_use,
         list(
-          Blend2Color(
+          blend_two_colors(
             C1 = list(c1, a1 * (1 - 1 / n)),
             C2 = list(c2, a2 * 1 / n),
             mode = mode
@@ -238,7 +242,7 @@ BlendRGBList <- function(
     n <- length(clist_use)
   }
   result <- list(clist_use[[1]][[1]], clist_use[[1]][[2]])
-  result <- RGBA2RGB(result, BackGround = RGB_BackGround)
+  result <- rgba_to_rgb(result, BackGround = RGB_BackGround)
   return(result)
 }
 
@@ -295,7 +299,7 @@ simple_colors <- function(n = 10, palette = NULL) {
     all_colors <- cc_obj$colors$hex
     if (length(all_colors) == 0) {
       log_message(
-        "No colors available in ChineseColors.",
+        "No colors available in {.cls ChineseColors}",
         message_type = "error"
       )
     }
@@ -326,7 +330,7 @@ simple_colors <- function(n = 10, palette = NULL) {
     palette_colors <- palette_list[[palette]]
     if (length(palette_colors) == 0) {
       log_message(
-        "The palette {.val {palette}} is empty.",
+        "The palette {.val {palette}} is empty",
         message_type = "error"
       )
     }

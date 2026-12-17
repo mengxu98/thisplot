@@ -18,7 +18,7 @@
 invert_png <- function(path, output = NULL, quiet = FALSE) {
   if (!file.exists(path)) {
     log_message(
-      "Input file {.file {path}} does not exist.",
+      "Input file {.file {path}} does not exist",
       message_type = "error"
     )
   }
@@ -35,7 +35,7 @@ invert_png <- function(path, output = NULL, quiet = FALSE) {
   png::writePNG(invert_pixels(png::readPNG(path)), target = output)
   if (!quiet) {
     log_message(
-      "Wrote {.file {output}}.",
+      "Wrote {.file {output}}",
       message_type = "success"
     )
   }

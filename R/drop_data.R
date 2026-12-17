@@ -62,8 +62,10 @@ drop_data.ggplot <- function(p) {
     vars_modified <- names(
       which(
         sapply(
-          p$data[, intersect(colnames(p$data), vars), drop = FALSE], class
-        ) == "character"
+          p$data[, intersect(colnames(p$data), vars), drop = FALSE],
+          class
+        ) ==
+          "character"
       )
     )
     for (v in vars_modified) {
@@ -77,8 +79,13 @@ drop_data.ggplot <- function(p) {
       vars_modified <- names(
         which(
           sapply(
-            p$layers[[i]]$data[, intersect(colnames(p$layers[[i]]$data), vars), drop = FALSE], class
-          ) == "character"
+            p$layers[[i]]$data[,
+              intersect(colnames(p$layers[[i]]$data), vars),
+              drop = FALSE
+            ],
+            class
+          ) ==
+            "character"
         )
       )
       for (v in vars_modified) {

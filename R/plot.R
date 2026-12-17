@@ -41,7 +41,7 @@
 #'   xlim(0, 50) +
 #'   ylim(0, 50) +
 #'   geom_segment(
-#'     data = segements_df(
+#'     data = segments_df(
 #'       data,
 #'       shorten_start = 2,
 #'       shorten_end = 3,
@@ -49,16 +49,18 @@
 #'     ),
 #'     aes(x = x, xend = xend, y = y, yend = yend)
 #'   )
-segements_df <- function(
+segments_df <- function(
   data,
   shorten_start,
-  shorten_end, offset
+  shorten_end,
+  offset
 ) {
   data$dx <- data$xend - data$x
   data$dy <- data$yend - data$y
   data$dist <- sqrt(data$dx^2 + data$dy^2)
-  data$px <- data$dx / data$dist
-  data$py <- data$dy / data$dist
+  valid <- is.finite(data$dist) & data$dist > 0
+  data$px <- ifelse(valid, data$dx / data$dist, 0)
+  data$py <- ifelse(valid, data$dy / data$dist, 0)
 
   data$x <- data$x + data$px * shorten_start
   data$y <- data$y + data$py * shorten_start
@@ -87,7 +89,7 @@ segements_df <- function(
 #' @return The extracted grob(s).
 #'
 #' @export
-extractgrobs <- function(vlnplots, x_nm, y_nm, x, y) {
+extract_grobs <- function(vlnplots, x_nm, y_nm, x, y) {
   grobs <- vlnplots[paste0(x_nm[x], ":", y_nm[y])]
   if (length(grobs) == 1) {
     grobs <- grobs[[1]]
@@ -181,7 +183,7 @@ mestimate <- function(data) {
 #' @return A matrix with adjusted layout coordinates.
 #'
 #' @export
-adjustlayout <- function(
+adjust_layout <- function(
   graph,
   layout,
   width,
@@ -189,16 +191,22 @@ adjustlayout <- function(
   scale = 100,
   iter = 100
 ) {
+  check_r("igraph", strict = TRUE, verbose = FALSE)
+  igraph_degree <- thisutils::get_namespace_fun("igraph", "degree")
+  igraph_neighbors <- thisutils::get_namespace_fun("igraph", "neighbors")
+  igraph_V <- thisutils::get_namespace_fun("igraph", "V")
+
   w <- width / 2
   layout[, 1] <- layout[, 1] / diff(range(layout[, 1])) * scale
   layout[, 2] <- layout[, 2] / diff(range(layout[, 2])) * scale
 
   adjusted <- c()
-  for (v in order(igraph::degree(graph), decreasing = TRUE)) {
+  for (v in order(igraph_degree(graph), decreasing = TRUE)) {
     adjusted <- c(adjusted, v)
     neighbors <- as.numeric(
-      igraph::neighbors(
-        graph, igraph::V(graph)[v]
+      igraph_neighbors(
+        graph,
+        igraph_V(graph)[v]
       )
     )
     neighbors <- setdiff(neighbors, adjusted)
@@ -502,10 +510,23 @@ jitter_highlighted_points <- function(
 #' ggplot2::ggplot(iris, ggplot2::aes(Sepal.Length, Sepal.Width)) +
 #'   annotation_raster_background(image, 4, 8, 2, 4.5, alpha = 0.35) +
 #'   ggplot2::geom_point()
-annotation_raster_background <- function(image, xmin, xmax, ymin, ymax, alpha = 1) {
+annotation_raster_background <- function(
+  image,
+  xmin,
+  xmax,
+  ymin,
+  ymax,
+  alpha = 1
+) {
   alpha <- max(min(alpha, 1), 0)
   if (alpha < 1) {
     image <- image * alpha + (1 - alpha)
   }
-  ggplot2::annotation_raster(grDevices::as.raster(image), xmin, xmax, ymin, ymax)
+  ggplot2::annotation_raster(
+    grDevices::as.raster(image),
+    xmin,
+    xmax,
+    ymin,
+    ymax
+  )
 }

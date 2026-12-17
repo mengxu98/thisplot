@@ -69,17 +69,6 @@ when \code{color} is \code{NULL}. Add the list to a ggplot with \code{+}.
 \description{
 Draw streamlines and arrows from a regular two-dimensional vector grid.
 }
-\examples{
-coordinates <- seq(-2, 2, length.out = 16)
-x_grid <- rbind(coordinates, coordinates)
-v_grid <- array(0, dim = c(2, 16, 16))
-v_grid[1, , ] <- outer(-coordinates, rep(1, 16))
-v_grid[2, , ] <- outer(rep(1, 16), coordinates)
-ggplot2::ggplot() +
-  streamline_layers(x_grid, v_grid, L = 2, n = 8) +
-  ggplot2::coord_equal() +
-  theme_this()
-}
 \seealso{
 \code{\link[=compute_velocity_on_grid]{compute_velocity_on_grid()}}
 }

@@ -1,29 +1,33 @@
 # modified from: https://github.com/davidsjoberg/ggsankey/blob/main/R/sankey.R
 
 prepare_params <- function(...) {
+  extract_after <- function(x, prefix) {
+    if (is.null(x)) {
+      return(character(0))
+    }
+    matched <- grep(prefix, x, value = TRUE)
+    sub(paste0("^.*", prefix), "", matched)
+  }
+
   # Prepare aesthics for flow lines
   flow.aes <- list(...)
-  removes <- names(flow.aes) |>
-    stringr::str_extract_all(pattern = "(?<=flow.).*") |>
-    unlist()
-  removes2 <- names(flow.aes) |>
-    stringr::str_subset(pattern = "node") |>
-    unlist()
+  flow_names <- names(flow.aes) %|||% character(0)
+  removes <- extract_after(flow_names, "flow.")
+  removes2 <- grep("node", flow_names, value = TRUE)
   flow.aes[c(removes, removes2)] <- NULL
-  names(flow.aes) <- names(flow.aes) |>
-    stringr::str_replace_all(pattern = "flow.", replacement = "")
+  if (!is.null(names(flow.aes))) {
+    names(flow.aes) <- gsub("flow.", "", names(flow.aes))
+  }
 
   # Prepare aesthics for node boxes
   node.aes <- list(...)
-  removes <- names(node.aes) |>
-    stringr::str_extract_all(pattern = "(?<=node.).*") |>
-    unlist()
-  removes2 <- names(node.aes) |>
-    stringr::str_subset(pattern = "flow") |>
-    unlist()
+  node_names <- names(node.aes) %|||% character(0)
+  removes <- extract_after(node_names, "node.")
+  removes2 <- grep("flow", node_names, value = TRUE)
   node.aes[c(removes, removes2)] <- NULL
-  names(node.aes) <- names(node.aes) |>
-    stringr::str_replace_all(pattern = "node.", replacement = "")
+  if (!is.null(names(node.aes))) {
+    names(node.aes) <- gsub("node.", "", names(node.aes))
+  }
 
   return(list(flow.aes, node.aes))
 }
@@ -65,7 +69,10 @@ sigmoid <- function(x_from, x_to, y_from, y_to, smooth = 5, n = 300) {
 make_long <- function(.df, value = NULL, ...) {
   check_r("tidyr", strict = TRUE, verbose = FALSE)
   if ("..r" %in% names(.df)) {
-    thisutils::log_message("The column name '..r' is not allowed", message_type = "error")
+    thisutils::log_message(
+      "The column name '..r' is not allowed",
+      message_type = "error"
+    )
   }
   .vars <- dplyr::quos(...)
   value_var <- dplyr::enquo(value)
@@ -117,22 +124,25 @@ sankey_theme_base <- function(
     base_line_size = base_line_size,
     base_rect_size = base_rect_size
   ) %+replace%
-    do.call(ggplot2::theme, c(
-      list(panel.border = ggplot2::element_blank()),
-      grid_major,
-      list(
-        panel.grid.minor = ggplot2::element_blank(),
-        axis.line = axis_line,
-        legend.key = ggplot2::element_blank(),
-        strip.background = ggplot2::element_rect(
-          fill = "white",
-          colour = "transparent",
-          linewidth = ggplot2::rel(2)
+    do.call(
+      ggplot2::theme,
+      c(
+        list(panel.border = ggplot2::element_blank()),
+        grid_major,
+        list(
+          panel.grid.minor = ggplot2::element_blank(),
+          axis.line = axis_line,
+          legend.key = ggplot2::element_blank(),
+          strip.background = ggplot2::element_rect(
+            fill = "white",
+            colour = "transparent",
+            linewidth = ggplot2::rel(2)
+          ),
+          complete = TRUE
         ),
-        complete = TRUE
-      ),
-      list(...)
-    ))
+        list(...)
+      )
+    )
 }
 
 #' @title Themes for sankey plot
@@ -161,7 +171,10 @@ theme_sankey <- function(
     base_family = base_family,
     base_line_size = base_line_size,
     base_rect_size = base_rect_size,
-    axis_line = ggplot2::element_line(colour = "black", linewidth = ggplot2::rel(1)),
+    axis_line = ggplot2::element_line(
+      colour = "black",
+      linewidth = ggplot2::rel(1)
+    ),
     axis.line.y = ggplot2::element_blank(),
     axis.line.x = ggplot2::element_blank(),
     axis.text.y = ggplot2::element_blank(),
@@ -402,7 +415,7 @@ StatSankeyBumpFlow <- ggplot2::ggproto(
           dplyr::arrange(x, -value) |>
           dplyr::mutate(bbb = dplyr::row_number()) |>
           dplyr::arrange(bbb) |>
-          dplyr::mutate(nodes = forcats::fct_reorder(nodes, value, mean)) |>
+          dplyr::mutate(nodes = stats::reorder(nodes, value, FUN = mean)) |>
           dplyr::arrange(node, x) |>
           dplyr::group_by(node) |>
           dplyr::mutate(
@@ -557,7 +570,7 @@ StatSankeyBumpFlow <- ggplot2::ggproto(
         flows |>
           dplyr::rowwise() |>
           dplyr::mutate(
-            ..groupqq = stringr::str_remove(nodes, as.character(x))
+            ..groupqq = sub(as.character(x), "", nodes)
           ) |>
           dplyr::ungroup() |>
           dplyr::group_by(..groupqq) |>
@@ -808,24 +821,6 @@ StatSankeyNode <- ggplot2::ggproto(
 #'
 #' @export
 #' @md
-#' @examples
-#' dat <- data.frame(
-#'   Group = c("A", "A", "B", "B", "C"),
-#'   Type = c("X", "Y", "X", "Y", "X")
-#' )
-#' long <- make_long(dat, Group, Type, value = NULL)
-#' ggplot2::ggplot(
-#'   long,
-#'   ggplot2::aes(
-#'     x = x,
-#'     next_x = next_x,
-#'     node = node,
-#'     next_node = next_node,
-#'     fill = node
-#'   )
-#' ) +
-#'   geom_sankey() +
-#'   theme_sankey()
 geom_sankey <- function(
   mapping = NULL,
   data = NULL,

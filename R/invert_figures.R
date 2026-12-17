@@ -38,7 +38,7 @@ invert_figures <- function(
   files <- figure_files(path, suffix = suffix, recursive = recursive)
   if (length(files) == 0L) {
     log_message(
-      "No figure to invert was found in {.file {path}}.",
+      "No figure to invert was found in {.file {path}}",
       message_type = "warning"
     )
     return(invisible(character(0)))
@@ -73,7 +73,7 @@ invert_figures <- function(
       written <- c(written, result)
       if (!quiet) {
         log_message(
-          "Wrote {.file {result}}.",
+          "Wrote {.file {result}}",
           message_type = "success"
         )
       }
@@ -82,7 +82,7 @@ invert_figures <- function(
 
   if (length(skipped) > 0L) {
     log_message(
-      "{.file {skipped}} cannot be inverted; only `.svg` and `.png` are supported. Re-render the figure as SVG or PNG where possible, for instance with {.fn ggsave}, or rasterise the PDF first.",
+      "{.file {skipped}} cannot be inverted; only {.val .svg} and {.val .png} are supported; re-render the figure as SVG or PNG where possible, for instance with {.fn ggsave}, or rasterise the PDF first",
       message_type = "warning"
     )
   }
@@ -90,7 +90,7 @@ invert_figures <- function(
     log_message("{problem}", message_type = "warning")
   }
   if (length(written) == 0L) {
-    log_message("No figure was inverted.", message_type = "error")
+    log_message("No figure was inverted", message_type = "error")
   }
 
   invisible(written)
@@ -114,7 +114,7 @@ figure_files <- function(path, suffix = "-dark", recursive = FALSE) {
       files <- c(files, one)
     } else {
       log_message(
-        "Input file {.file {one}} does not exist.",
+        "Input file {.file {one}} does not exist",
         message_type = "error"
       )
     }

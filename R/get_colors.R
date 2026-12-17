@@ -80,7 +80,7 @@ get_colors <- function(palettes = NULL, ...) {
     if (!all(is_plot)) {
       log_message(
         "Mixing plot objects with search values is not supported. ",
-        "Only colors from {length(which(is_plot))} plot object{?s} will be returned.",
+        "Only colors from {length(which(is_plot))} plot object{?s} will be returned",
         message_type = "warning"
       )
     }
@@ -118,7 +118,7 @@ get_colors <- function(palettes = NULL, ...) {
     if (!all(is_render)) {
       log_message(
         "Mixing plot objects with search values is not supported. ",
-        "Only colors from {length(which(is_render))} plot object{?s} will be returned.",
+        "Only colors from {length(which(is_render))} plot object{?s} will be returned",
         message_type = "warning"
       )
     }
@@ -163,22 +163,25 @@ get_colors <- function(palettes = NULL, ...) {
     if (length(render_hexes) > 0) {
       dataset_hex_upper <- toupper(colors_df$hex)
       matched_positions <- match(toupper(render_hexes), dataset_hex_upper)
-      result <- do.call(rbind, lapply(seq_along(render_hexes), function(i) {
-        pos <- matched_positions[i]
-        if (!is.na(pos)) {
-          data.frame(
-            color = render_hexes[i],
-            name = colors_df$name_ch[pos],
-            stringsAsFactors = FALSE
-          )
-        } else {
-          data.frame(
-            color = render_hexes[i],
-            name = render_hexes[i],
-            stringsAsFactors = FALSE
-          )
-        }
-      }))
+      result <- do.call(
+        rbind,
+        lapply(seq_along(render_hexes), function(i) {
+          pos <- matched_positions[i]
+          if (!is.na(pos)) {
+            data.frame(
+              color = render_hexes[i],
+              name = colors_df$name_ch[pos],
+              stringsAsFactors = FALSE
+            )
+          } else {
+            data.frame(
+              color = render_hexes[i],
+              name = render_hexes[i],
+              stringsAsFactors = FALSE
+            )
+          }
+        })
+      )
     } else {
       result <- data.frame(
         color = character(0),
@@ -199,21 +202,25 @@ get_colors <- function(palettes = NULL, ...) {
     return(result)
   }
 
-  unsupported <- vapply(args, function(a) {
-    if (isS4(a)) {
-      return(TRUE)
-    }
-    if (is.list(a) && !is.object(a)) {
-      return(!all(vapply(a, is.atomic, logical(1))))
-    }
-    !is.atomic(a)
-  }, logical(1))
+  unsupported <- vapply(
+    args,
+    function(a) {
+      if (isS4(a)) {
+        return(TRUE)
+      }
+      if (is.list(a) && !is.object(a)) {
+        return(!all(vapply(a, is.atomic, logical(1))))
+      }
+      !is.atomic(a)
+    },
+    logical(1)
+  )
   if (any(unsupported)) {
     bad_arg <- args[unsupported][[1]]
     log_message(
       "Cannot search with an object of {.cls {class(bad_arg)}}. ",
       "Supported inputs: search values, ggplot/patchwork, or renderable ",
-      "plot objects (gtable, grob, gList, ComplexHeatmap::Heatmap, pheatmap, trellis).",
+      "plot objects (gtable, grob, gList, ComplexHeatmap::Heatmap, pheatmap, trellis)",
       message_type = "error"
     )
   }
@@ -223,7 +230,10 @@ get_colors <- function(palettes = NULL, ...) {
       palette_colors_list <- character(0)
       for (pal_name in specified_palette_names) {
         if (pal_name %in% names(all_palettes)) {
-          palette_colors_list <- c(palette_colors_list, all_palettes[[pal_name]])
+          palette_colors_list <- c(
+            palette_colors_list,
+            all_palettes[[pal_name]]
+          )
         }
       }
       palette_colors_list <- unique(palette_colors_list)
@@ -318,7 +328,9 @@ get_colors <- function(palettes = NULL, ...) {
     }
   }
 
-  if (length(specified_palette_names) > 0 && length(remaining_search_values) > 0) {
+  if (
+    length(specified_palette_names) > 0 && length(remaining_search_values) > 0
+  ) {
     cli::cli_h3("Searching in palette{?s}: {.val {specified_palette_names}}")
   }
 
@@ -445,18 +457,22 @@ get_colors <- function(palettes = NULL, ...) {
       }
     }
 
-    if (length(palette_like_values) > 0 &&
-      length(palette_like_values) == length(search_values)) {
+    if (
+      length(palette_like_values) > 0 &&
+        length(palette_like_values) == length(search_values)
+    ) {
       available_palette_names <- names(all_palettes)
       suggestions <- character(0)
       for (not_found in palette_like_values) {
         prefix_matches <- available_palette_names[grepl(
-          paste0("^", not_found), available_palette_names,
+          paste0("^", not_found),
+          available_palette_names,
           ignore.case = TRUE
         )]
         if (length(prefix_matches) > 0) {
           suggestions <- c(
-            suggestions, prefix_matches[1:min(3, length(prefix_matches))]
+            suggestions,
+            prefix_matches[1:min(3, length(prefix_matches))]
           )
         }
       }
@@ -472,7 +488,7 @@ get_colors <- function(palettes = NULL, ...) {
         log_message(
           "No matching palettes found for: {.val {palette_like_values}}. ",
           "Available palettes include: {.val {available_palette_names}}. ",
-          "Use {.code show_palettes(return_palettes = TRUE)} to see all available palettes.",
+          "Use {.code show_palettes(return_palettes = TRUE)} to see all available palettes",
           message_type = "error"
         )
       }
@@ -551,22 +567,34 @@ print.colors <- function(x, ...) {
       )
     }
 
-    col_widths <- vapply(col_names, function(nm) {
-      name_width <- display_width(nm)
-      data_widths <- vapply(x[[nm]], function(val) {
-        if (is.na(val)) {
-          return(2)
-        }
-        display_width(format_cell(val))
-      }, numeric(1))
-      max(name_width, max(data_widths, na.rm = TRUE), na.rm = TRUE)
-    }, numeric(1))
+    col_widths <- vapply(
+      col_names,
+      function(nm) {
+        name_width <- display_width(nm)
+        data_widths <- vapply(
+          x[[nm]],
+          function(val) {
+            if (is.na(val)) {
+              return(2)
+            }
+            display_width(format_cell(val))
+          },
+          numeric(1)
+        )
+        max(name_width, max(data_widths, na.rm = TRUE), na.rm = TRUE)
+      },
+      numeric(1)
+    )
 
-    header_parts <- vapply(seq_along(col_names), function(i) {
-      nm <- col_names[i]
-      width <- as.integer(col_widths[i])
-      pad_cell(nm, width)
-    }, character(1))
+    header_parts <- vapply(
+      seq_along(col_names),
+      function(i) {
+        nm <- col_names[i]
+        width <- as.integer(col_widths[i])
+        pad_cell(nm, width)
+      },
+      character(1)
+    )
     cat(paste(header_parts, collapse = ""), "\n")
 
     for (i in seq_len(nrow(x))) {
@@ -579,14 +607,16 @@ print.colors <- function(x, ...) {
       }
 
       row_parts <- vapply(
-        seq_along(col_names), function(j) {
+        seq_along(col_names),
+        function(j) {
           col_name <- col_names[j]
           val <- x[[col_name]][i]
           formatted_val <- format_cell(val)
 
           width <- as.integer(col_widths[j])
           pad_cell(formatted_val, width)
-        }, character(1)
+        },
+        character(1)
       )
 
       row_text <- paste(row_parts, collapse = "")
@@ -630,24 +660,40 @@ head.colors <- function(x, n = 6L, ...) {
 }
 
 hex_to_rgb <- function(hex_colors) {
-  vapply(hex_colors, function(hex) {
-    rgb_vals <- grDevices::col2rgb(hex)
-    paste0(
-      "(", rgb_vals[1], ", ", rgb_vals[2], ", ", rgb_vals[3], ")"
-    )
-  }, character(1), USE.NAMES = FALSE)
+  vapply(
+    hex_colors,
+    function(hex) {
+      rgb_vals <- grDevices::col2rgb(hex)
+      paste0(
+        "(",
+        rgb_vals[1],
+        ", ",
+        rgb_vals[2],
+        ", ",
+        rgb_vals[3],
+        ")"
+      )
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
 }
 
 # Convert a color vector to uppercase hex codes, dropping invalid values
 to_hex <- function(colors) {
   # Strip the alpha channel from 8-digit hex codes
   colors <- sub("^#([0-9A-Fa-f]{6})[0-9A-Fa-f]{2}$", "#\\1", colors)
-  hexes <- vapply(colors, function(col) {
-    tryCatch(
-      col2hex(col),
-      error = function(e) NA_character_
-    )
-  }, character(1), USE.NAMES = FALSE)
+  hexes <- vapply(
+    colors,
+    function(col) {
+      tryCatch(
+        col2hex(col),
+        error = function(e) NA_character_
+      )
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
   toupper(hexes[!is.na(hexes)])
 }
 
@@ -691,19 +737,30 @@ extract_plot_factors <- function(p) {
     aes <- scale$aesthetics
     is_color_scale <- any(aes %in% c("colour", "color", "fill")) ||
       any(grepl("^(colou?r|fill)_ggnewscale_", aes))
-    if (!is_color_scale) next
-    if (!tryCatch(scale$is_discrete(), error = function(e) FALSE)) next
+    if (!is_color_scale) {
+      next
+    }
+    if (!tryCatch(scale$is_discrete(), error = function(e) FALSE)) {
+      next
+    }
 
     limits <- tryCatch(scale$get_limits(), error = function(e) NULL)
-    if (is.null(limits) || length(limits) == 0) next
+    if (is.null(limits) || length(limits) == 0) {
+      next
+    }
     colors <- tryCatch(scale$map(limits), error = function(e) NULL)
-    if (is.null(colors)) next
+    if (is.null(colors)) {
+      next
+    }
 
-    rows <- rbind(rows, data.frame(
-      factor = as.character(limits),
-      color = to_hex(colors),
-      stringsAsFactors = FALSE
-    ))
+    rows <- rbind(
+      rows,
+      data.frame(
+        factor = as.character(limits),
+        color = to_hex(colors),
+        stringsAsFactors = FALSE
+      )
+    )
   }
 
   unique(rows)

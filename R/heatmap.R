@@ -184,11 +184,12 @@ heatmap_rendersize <- function(
         valueOnly = TRUE
       )
     height_sum <- sum(
-      height %||% grid::convertHeight(
-        grid::unit(1, "in"),
-        units,
-        valueOnly = TRUE
-      )
+      height %||%
+        grid::convertHeight(
+          grid::unit(1, "in"),
+          units,
+          valueOnly = TRUE
+        )
     )
     if (length(ha_top_list) > 0) {
       width_annotation <- grid::convertWidth(
@@ -216,11 +217,12 @@ heatmap_rendersize <- function(
     }
   } else {
     width_sum <- sum(
-      width %||% grid::convertWidth(
-        grid::unit(1, "in"),
-        units,
-        valueOnly = TRUE
-      )
+      width %||%
+        grid::convertWidth(
+          grid::unit(1, "in"),
+          units,
+          valueOnly = TRUE
+        )
     )
     height_sum <- height[1] %||%
       grid::convertHeight(grid::unit(1, "in"), units, valueOnly = TRUE)
@@ -335,7 +337,10 @@ heatmap_rendersize <- function(
 #' @export
 #' @md
 cluster_within_group2 <- function(mat, factor) {
-  check_r("ComplexHeatmap", strict = TRUE, verbose = FALSE)
+  check_r(c("ComplexHeatmap", "dendextend", "proxyC"), strict = TRUE, verbose = FALSE)
+  proxyc_dist <- thisutils::get_namespace_fun("proxyC", "dist")
+  set_order_dendrogram <- thisutils::get_namespace_fun("dendextend", "order.dendrogram<-")
+  merge_dendrogram <- thisutils::get_namespace_fun("ComplexHeatmap", "merge_dendrogram")
 
   if (!is.factor(factor)) {
     factor <- factor(factor, levels = unique(factor))
@@ -356,20 +361,23 @@ cluster_within_group2 <- function(mat, factor) {
     } else if (ncol(m) > 1) {
       hc1 <- stats::hclust(
         stats::as.dist(
-          proxyC::dist(Matrix::t(m))
+          proxyc_dist(Matrix::t(m))
         )
       )
       dend_list[[le]] <- stats::as.dendrogram(hc1)
       dend_order <- stats::order.dendrogram(dend_list[[le]])
       order_list[[le]] <- which(factor == le)[dend_order]
-      dendextend::order.dendrogram(dend_list[[le]]) <- order_list[[le]]
+      dend_list[[le]] <- set_order_dendrogram(
+        dend_list[[le]],
+        value = order_list[[le]]
+      )
     }
     attr(dend_list[[le]], ".class_label") <- le
   }
   parent <- stats::as.dendrogram(
     stats::hclust(
       stats::as.dist(
-        proxyC::dist(
+        proxyc_dist(
           Matrix::t(sapply(
             order_list,
             function(x) rowMeans(mat[, x, drop = FALSE])
@@ -390,9 +398,12 @@ cluster_within_group2 <- function(mat, factor) {
     )
   })
 
-  dend <- ComplexHeatmap::merge_dendrogram(parent, dend_list)
-  dendextend::order.dendrogram(dend) <- unlist(
-    order_list[stats::order.dendrogram(parent)]
+  dend <- merge_dendrogram(parent, dend_list)
+  dend <- set_order_dendrogram(
+    dend,
+    value = unlist(
+      order_list[stats::order.dendrogram(parent)]
+    )
   )
   dend
 }
@@ -413,8 +424,11 @@ cluster_within_group2 <- function(mat, factor) {
 #' p + g
 normalize_drawable <- function(obj) {
   x <- obj
-  while (is.list(x) && length(x) > 0 &&
-         !inherits(x, c("grob", "ggplot", "patchwork"))) {
+  while (
+    is.list(x) &&
+      length(x) > 0 &&
+      !inherits(x, c("grob", "ggplot", "patchwork"))
+  ) {
     x <- x[[1]]
   }
   if (is.null(x)) {
@@ -424,16 +438,18 @@ normalize_drawable <- function(obj) {
     return(patchwork::patchworkGrob(x))
   }
   if (ggplot2::is.ggplot(x)) {
-    x <- x + ggplot2::theme_void() + ggplot2::theme(
-      plot.title = ggplot2::element_blank(),
-      plot.subtitle = ggplot2::element_blank(),
-      legend.position = "none",
-      axis.title = ggplot2::element_blank(),
-      axis.text = ggplot2::element_blank(),
-      axis.ticks = ggplot2::element_blank(),
-      strip.text = ggplot2::element_blank(),
-      strip.background = ggplot2::element_blank()
-    )
+    x <- x +
+      ggplot2::theme_void() +
+      ggplot2::theme(
+        plot.title = ggplot2::element_blank(),
+        plot.subtitle = ggplot2::element_blank(),
+        legend.position = "none",
+        axis.title = ggplot2::element_blank(),
+        axis.text = ggplot2::element_blank(),
+        axis.ticks = ggplot2::element_blank(),
+        strip.text = ggplot2::element_blank(),
+        strip.background = ggplot2::element_blank()
+      )
     return(ggplot2::ggplotGrob(x))
   }
   if (inherits(x, c("grob", "gTree"))) {
@@ -510,7 +526,11 @@ annotation_block_graphics <- function(
     )
     if (isTRUE(border)) {
       grid::grid.rect(
-        gp = grid::gpar(fill = "transparent", col = border_color, lwd = border_size)
+        gp = grid::gpar(
+          fill = "transparent",
+          col = border_color,
+          lwd = border_size
+        )
       )
     }
   }
@@ -557,7 +577,9 @@ annotation_block_fill_graphics <- function(
     }
     grid::grid.rect(
       gp = grid::gpar(
-        fill = fill, col = if (isTRUE(border)) border_color else NA, lwd = border_size
+        fill = fill,
+        col = if (isTRUE(border)) border_color else NA,
+        lwd = border_size
       )
     )
   }
