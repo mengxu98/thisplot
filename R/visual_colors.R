@@ -344,6 +344,8 @@ visual_colors <- function(
       "border:1px solid rgba(0,0,0,0.1);",
       "box-shadow:none;",
       "display:inline-block;",
+      "box-sizing:border-box;",
+      "max-width:100%;",
       "overflow-x:auto;"
     ),
     header,

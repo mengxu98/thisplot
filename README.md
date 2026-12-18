@@ -63,15 +63,15 @@ cc
 ```
 
 ``` r
-cc$visual_colors(
+(cc$visual_colors(
   loc_range = c(1, 180),
   num_per_row = 30,
   title = "Chinese traditional colors",
   name_type = "chinese"
-)
+))
 ```
 
-<div style="background:transparent;padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,0.1);box-shadow:none;display:inline-block;overflow-x:auto;">
+<div style="background:transparent;padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,0.1);box-shadow:none;display:inline-block;box-sizing:border-box;max-width:100%;overflow-x:auto;">
 <div style="font-family:&#39;Noto Sans SC&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;font-size:13px;font-weight:600;color:inherit;margin-bottom:3px;">Chinese traditional colors</div>
 <table style="border-collapse:separate;border-spacing:3px;">
 <tbody>
@@ -1016,21 +1016,19 @@ get_colors("cyan", palettes = "ChineseSet64")
 #> ── Searching in palette: "ChineseSet64"
 #> 
 #> ── Found in:
-#> #29B7CB: "ChineseSet64"
-#> #10AEC2: "ChineseSet64"
+#> #2BBABE: "ChineseSet64"
 #> #0EB0C9: "ChineseSet64"
-#> #1E9EB3: "ChineseSet64"
-#> #0F95B0: "ChineseSet64"
 #> #1491A8: "ChineseSet64"
-#> #108B96: "ChineseSet64"
+#> #006D87: "ChineseSet64"
+#> #5DA39D: "ChineseSet64"
+#> #226B68: "ChineseSet64"
 #>     num        name name_ch            rgb     hex category category_ch
-#> 111  98      weilan    蔚蓝 (41, 183, 203) #29B7CB     cyan          青
-#> 113  99   dianzilan  甸子蓝 (16, 174, 194) #10AEC2     cyan          青
+#> 98   96     songshi    松石 (43, 186, 190) #2BBABE     cyan          青
 #> 112 100  kongquelan  孔雀蓝 (14, 176, 201) #0EB0C9     cyan          青
-#> 114 101      cuilan    翠蓝 (30, 158, 179) #1E9EB3     cyan          青
-#> 115 102   danfanlan  胆矾蓝 (15, 149, 176) #0F95B0     cyan          青
 #> 116 103 jianniaolan  樫鸟蓝 (20, 145, 168) #1491A8     cyan          青
-#> 103 104       facui    法翠 (16, 139, 150) #108B96     cyan          青
+#> 121 107     ruancui    软翠  (0, 109, 135) #006D87     cyan          青
+#> 141 119        erlv    二绿 (93, 163, 157) #5DA39D     cyan          青
+#> 93  122       daose    䌦色 (34, 107, 104) #226B68     cyan          青
 ```
 
 ``` r
