@@ -99,13 +99,13 @@
 <span><span class="co">#&gt; ── See also:</span></span>
 <span><span class="co">#&gt; • [get_colors()] for searching colors</span></span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cc</span><span class="op">$</span><span class="fu">visual_colors</span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="op">(</span><span class="va">cc</span><span class="op">$</span><span class="fu">visual_colors</span><span class="op">(</span></span>
 <span>  loc_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">180</span><span class="op">)</span>,</span>
 <span>  num_per_row <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>  title <span class="op">=</span> <span class="st">"Chinese traditional colors"</span>,</span>
 <span>  name_type <span class="op">=</span> <span class="st">"chinese"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<div style="background:transparent;padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,0.1);box-shadow:none;display:inline-block;overflow-x:auto;">
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div style="background:transparent;padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,0.1);box-shadow:none;display:inline-block;box-sizing:border-box;max-width:100%;overflow-x:auto;">
 <div style="font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;font-size:13px;font-weight:600;color:inherit;margin-bottom:3px;">
 Chinese traditional colors
 </div>
@@ -1407,21 +1407,19 @@ Chinese traditional colors
 <span><span class="co">#&gt; ── Searching in palette: "ChineseSet64"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Found in:</span></span>
-<span><span class="co">#&gt; #29B7CB: "ChineseSet64"</span></span>
-<span><span class="co">#&gt; #10AEC2: "ChineseSet64"</span></span>
+<span><span class="co">#&gt; #2BBABE: "ChineseSet64"</span></span>
 <span><span class="co">#&gt; #0EB0C9: "ChineseSet64"</span></span>
-<span><span class="co">#&gt; #1E9EB3: "ChineseSet64"</span></span>
-<span><span class="co">#&gt; #0F95B0: "ChineseSet64"</span></span>
 <span><span class="co">#&gt; #1491A8: "ChineseSet64"</span></span>
-<span><span class="co">#&gt; #108B96: "ChineseSet64"</span></span>
+<span><span class="co">#&gt; #006D87: "ChineseSet64"</span></span>
+<span><span class="co">#&gt; #5DA39D: "ChineseSet64"</span></span>
+<span><span class="co">#&gt; #226B68: "ChineseSet64"</span></span>
 <span><span class="co">#&gt;     num        name name_ch            rgb     hex category category_ch</span></span>
-<span><span class="co">#&gt; 111  98      weilan    蔚蓝 (41, 183, 203) #29B7CB     cyan          青</span></span>
-<span><span class="co">#&gt; 113  99   dianzilan  甸子蓝 (16, 174, 194) #10AEC2     cyan          青</span></span>
+<span><span class="co">#&gt; 98   96     songshi    松石 (43, 186, 190) #2BBABE     cyan          青</span></span>
 <span><span class="co">#&gt; 112 100  kongquelan  孔雀蓝 (14, 176, 201) #0EB0C9     cyan          青</span></span>
-<span><span class="co">#&gt; 114 101      cuilan    翠蓝 (30, 158, 179) #1E9EB3     cyan          青</span></span>
-<span><span class="co">#&gt; 115 102   danfanlan  胆矾蓝 (15, 149, 176) #0F95B0     cyan          青</span></span>
 <span><span class="co">#&gt; 116 103 jianniaolan  樫鸟蓝 (20, 145, 168) #1491A8     cyan          青</span></span>
-<span><span class="co">#&gt; 103 104       facui    法翠 (16, 139, 150) #108B96     cyan          青</span></span></code></pre></div>
+<span><span class="co">#&gt; 121 107     ruancui    软翠  (0, 109, 135) #006D87     cyan          青</span></span>
+<span><span class="co">#&gt; 141 119        erlv    二绿 (93, 163, 157) #5DA39D     cyan          青</span></span>
+<span><span class="co">#&gt; 93  122       daose    䌦色 (34, 107, 104) #226B68     cyan          青</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">mpg</span>, <span class="va">wt</span>, color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cyl</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
