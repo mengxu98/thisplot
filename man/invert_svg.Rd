@@ -9,7 +9,8 @@ invert_svg(
   output = NULL,
   default_fill = "#ffffff",
   invert_raster = TRUE,
-  quiet = FALSE
+  quiet = FALSE,
+  color_map = NULL
 )
 }
 \arguments{
@@ -28,13 +29,18 @@ images as well. Default is \code{TRUE}. Requires the \code{png} package.}
 
 \item{quiet}{Whether to suppress the message about the written file.
 Default is \code{FALSE}.}
+
+\item{color_map}{Optional named character vector of replacements, such as
+\code{c("#fff" = "#212529")}. Names and values accept \verb{#RGB} or \verb{#RRGGBB}.
+Only matching colours are replaced, once, preserving alpha. With a map,
+\code{default_fill} and \code{invert_raster} default to \code{NULL} and \code{FALSE}.}
 }
 \value{
 The output path, invisibly, or the modified SVG as a string when
 \code{output} is \code{NA}.
 }
 \description{
-Build a dark-mode variant of an SVG image by replacing every colour with its
+By default, build a dark-mode variant of an SVG image by replacing every colour with its
 RGB complement. Both the hexadecimal notation used by svglite and the
 \code{rgb()} notation written by cairo-based devices such as \code{grDevices::svg()}
 are understood. Elements that do not set their own \code{fill} would keep the SVG

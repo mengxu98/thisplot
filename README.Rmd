@@ -41,12 +41,12 @@ cc
 
 ```{r}
 #| label: chinese-colors-2
-cc$visual_colors(
+(cc$visual_colors(
   loc_range = c(1, 180),
   num_per_row = 30,
   title = "Chinese traditional colors",
   name_type = "chinese"
-)
+))
 ```
 
 ```{r}
