@@ -58,16 +58,16 @@ sigmoid <- function(x_from, x_to, y_from, y_to, smooth = 5, n = 300) {
 #' @description Prepares a 'wide' data frame into a format that `geom_sankey` or `geom_alluvial` understands.
 #' Useful to show flows between dimensions in dataset.
 #'
+#' @md
 #' @param .df a data frame
-#' @param ... Arguments passed to other functions.
+#' @param ... Additional parameters to other functions.
 #' @param value if each row have a weight this weight could be kept by providing column name of weight.
 #'
 #' @return a longer data frame
 #'
 #' @export
-#' @md
 make_long <- function(.df, value = NULL, ...) {
-  check_r("tidyr", strict = TRUE, verbose = FALSE)
+  check_r("tidyr", install = FALSE, strict = TRUE, verbose = FALSE)
   if ("..r" %in% names(.df)) {
     thisutils::log_message(
       "The column name '..r' is not allowed",
@@ -149,6 +149,7 @@ sankey_theme_base <- function(
 #'
 #' @description Minimal themes for sankey, alluvial and sankey bump plots
 #'
+#' @md
 #' @param base_size Base font size, given in pts.
 #' @param base_family Base font family.
 #' @param base_line_size Base size for line elements.
@@ -158,8 +159,8 @@ sankey_theme_base <- function(
 #' @aliases theme_alluvial
 #' @aliases theme_sankey_bump
 #'
+#' @return A ggplot2 theme for a Sankey or alluvial plot.
 #' @export
-#' @md
 theme_sankey <- function(
   base_size = 11,
   base_family = "",
@@ -184,8 +185,8 @@ theme_sankey <- function(
 }
 
 #' @rdname theme_sankey
-#' @export
 #' @md
+#' @export
 theme_alluvial <- function(
   base_size = 11,
   base_family = "",
@@ -203,8 +204,8 @@ theme_alluvial <- function(
 }
 
 #' @rdname theme_sankey
-#' @export
 #' @md
+#' @export
 theme_sankey_bump <- function(
   base_size = 11,
   base_family = "",
@@ -788,6 +789,7 @@ StatSankeyNode <- ggplot2::ggproto(
 #' Also each observation should have a `node` and a `next_node` aesthetic which provide information about which group in the y-direction.
 #' By default each row of the data frame is counted to calculate the size of flows. A manual flow value can be added with the `value` aesthetic.
 #'
+#' @md
 #' @param mapping Provide you own mapping. Both x and y need to be numeric.
 #' @param data Provide you own data.
 #' @param position Change position.
@@ -798,7 +800,6 @@ StatSankeyNode <- ggplot2::ggproto(
 #' @param width Width of nodes.
 #' @param smooth How much smooth should the curve have? More means steeper curve.
 #' @param inherit.aes Should the geom inherit aesthetics.
-#' @param ... Arguments passed to other functions.
 #' @section Aesthetics:
 #' geom_sankey understand the following aesthetics (required aesthetics are in
 #' bold):
@@ -817,10 +818,11 @@ StatSankeyNode <- ggplot2::ggproto(
 #' - alpha
 #' - lineend
 #'
+#' @param ... Additional parameters to other functions.
+#'
 #' @return A ggplot layer.
 #'
 #' @export
-#' @md
 geom_sankey <- function(
   mapping = NULL,
   data = NULL,
@@ -834,7 +836,7 @@ geom_sankey <- function(
   inherit.aes = TRUE,
   ...
 ) {
-  check_r(c("purrr", "tidyr"), strict = TRUE, verbose = FALSE)
+  check_r(c("purrr", "tidyr"), install = FALSE, strict = TRUE, verbose = FALSE)
   params_list <- prepare_params(...)
 
   list(
@@ -886,13 +888,14 @@ geom_sankey <- function(
 #'
 #' @description Creates centered labels or text in nodes of your sankey plot. Needs to have the exact same aesthetics as the call to `geom_sankey` to work.
 #'
+#' @md
 #' @inheritParams geom_sankey
+#'
+#' @rdname geom_sankey_label
 #'
 #' @return A ggplot layer.
 #'
-#' @rdname geom_sankey_label
 #' @export
-#' @md
 geom_sankey_label <- function(
   mapping = NULL,
   data = NULL,
@@ -905,7 +908,7 @@ geom_sankey_label <- function(
   inherit.aes = TRUE,
   ...
 ) {
-  check_r(c("purrr", "tidyr"), strict = TRUE, verbose = FALSE)
+  check_r(c("purrr", "tidyr"), install = FALSE, strict = TRUE, verbose = FALSE)
   # Prepare aesthetics for label
   label.aes <- list(...)
 
@@ -932,8 +935,8 @@ geom_sankey_label <- function(
 }
 
 #' @rdname geom_sankey_label
-#' @export
 #' @md
+#' @export
 geom_sankey_text <- function(
   mapping = NULL,
   data = NULL,
@@ -946,7 +949,7 @@ geom_sankey_text <- function(
   inherit.aes = TRUE,
   ...
 ) {
-  check_r(c("purrr", "tidyr"), strict = TRUE, verbose = FALSE)
+  check_r(c("purrr", "tidyr"), install = FALSE, strict = TRUE, verbose = FALSE)
   label.aes <- list(...)
 
   list(
@@ -977,12 +980,12 @@ geom_sankey_text <- function(
 #' Each observation needs to have a `x` aesthetic as well as a `next_x` column which declares where that observation should flow.
 #' Also each observation should have a `node` and a `next_node` aesthetic which provide information about which group in the y-direction.
 #'
+#' @md
 #' @inheritParams geom_sankey
 #'
 #' @return A ggplot layer.
 #'
 #' @export
-#' @md
 geom_alluvial <- function(
   mapping = NULL,
   data = NULL,
@@ -995,7 +998,6 @@ geom_alluvial <- function(
   inherit.aes = TRUE,
   ...
 ) {
-  check_r(c("purrr", "tidyr"), strict = TRUE, verbose = FALSE)
   geom_sankey(
     mapping = mapping,
     data = data,
@@ -1018,17 +1020,18 @@ geom_alluvial <- function(
 #' @description Creates centered labels or text in nodes of your alluvial plot.
 #' Needs to have the exact same aesthetics as the call to `geom_alluvial` to work.
 #'
+#' @md
 #' @inheritParams geom_sankey
+#'
+#' @return A ggplot layer.
+#'
+#' @rdname geom_alluvial_label
 #'
 #' @details Other important arguments are;
 #' `space` which provides the space between nodes in the y-direction;
 #' `shift` which shifts nodes in the y-direction.
 #'
-#' @return A ggplot layer.
-#'
-#' @rdname geom_alluvial_label
 #' @export
-#' @md
 geom_alluvial_text <- function(
   mapping = NULL,
   data = NULL,
@@ -1040,7 +1043,6 @@ geom_alluvial_text <- function(
   inherit.aes = TRUE,
   ...
 ) {
-  check_r(c("purrr", "tidyr"), strict = TRUE, verbose = FALSE)
   geom_sankey_text(
     mapping = mapping,
     data = data,
@@ -1056,8 +1058,8 @@ geom_alluvial_text <- function(
 }
 
 #' @rdname geom_alluvial_label
-#' @export
 #' @md
+#' @export
 geom_alluvial_label <- function(
   mapping = NULL,
   data = NULL,
@@ -1069,7 +1071,6 @@ geom_alluvial_label <- function(
   inherit.aes = TRUE,
   ...
 ) {
-  check_r(c("purrr", "tidyr"), strict = TRUE, verbose = FALSE)
   geom_sankey_label(
     mapping = mapping,
     data = data,
@@ -1090,16 +1091,16 @@ geom_alluvial_label <- function(
 #' Each observation needs to have a `x` aesthetic as well as a `next_x` column which declares where that observation should flow.
 #' Also, each observation should have a `node` and a `next_node` aesthetic which provide information about which group in the y-direction.
 #'
+#' @md
 #' @inheritParams geom_sankey
+#'
+#' @return A ggplot layer.
 #'
 #' @details Other important arguments are;
 #' `space` which provides the space between nodes in the y-direction;
 #' `shift` which shifts nodes in the y-direction.
 #'
-#' @return A ggplot layer.
-#'
 #' @export
-#' @md
 geom_sankey_bump <- function(
   mapping = NULL,
   data = NULL,
@@ -1111,7 +1112,7 @@ geom_sankey_bump <- function(
   inherit.aes = TRUE,
   ...
 ) {
-  check_r(c("purrr", "tidyr"), strict = TRUE, verbose = FALSE)
+  check_r(c("purrr", "tidyr"), install = FALSE, strict = TRUE, verbose = FALSE)
   params_list <- prepare_params(...)
 
   list(

@@ -6,7 +6,7 @@
 #' It automatically searches in all palettes and reports which palette(s) contain the found colors.
 #'
 #' @md
-#' @param ... Arguments passed to other functions.
+#' @param ... Additional parameters to other functions.
 #' @param palettes Optional. A named list of palettes to search in.
 #' If `NULL` (default), searches in all available palettes.
 #'
@@ -17,12 +17,12 @@
 #' For other renderable plot objects, returns a two-column `colors` data frame
 #' with the colors used in the plot (`color`) and their Chinese names (`name`).
 #'
-#' @export
-#'
 #' @seealso
 #' [chinese_colors] for the dataset of Chinese traditional colors.
 #' [chinese_palettes] for getting Chinese color palettes.
 #' [ChineseColors] for the ChineseColors object.
+#'
+#' @export
 #'
 #' @examples
 #' get_colors("Paired", palettes = NULL)
@@ -36,10 +36,9 @@
 #' get_colors("cyan", palettes = "ChineseSet64")
 #'
 #' # Get the factor-color mapping used in a ggplot object
-#' library(ggplot2)
-#' p <- ggplot(mtcars, aes(mpg, wt, color = factor(cyl))) +
-#'   geom_point() +
-#'   scale_color_manual(values = get_colors("Paired", palettes = NULL)$hex)
+#' p <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg, wt, color = factor(cyl))) +
+#'   ggplot2::geom_point() +
+#'   ggplot2::scale_color_manual(values = get_colors("Paired", palettes = NULL)$hex)
 #' get_colors(p, palettes = NULL)
 get_colors <- function(palettes = NULL, ...) {
   args <- list(...)
@@ -130,7 +129,7 @@ get_colors <- function(palettes = NULL, ...) {
         return(collect_grob_colors(x))
       }
       if (inherits(x, c("Heatmap", "HeatmapList"))) {
-        check_r("ComplexHeatmap", strict = TRUE, verbose = FALSE)
+        check_r("ComplexHeatmap", install = FALSE, strict = TRUE, verbose = FALSE)
         # Anchor colors of the color mapping, e.g. from colorRamp2()
         anchor_colors <- tryCatch(
           attr(x@matrix_color_mapping@col_fun, "colors"),
@@ -530,7 +529,7 @@ get_colors <- function(palettes = NULL, ...) {
 #'
 #' @md
 #' @param x A colors object (data frame with color information).
-#' @param ... Arguments passed to other functions.
+#' @param ... Additional parameters to other functions.
 #' @return
 #' Details of the colors objec.
 #'
@@ -638,7 +637,7 @@ print.colors <- function(x, ...) {
 #' @md
 #' @param x A colors object (data frame with color information).
 #' @param n Number of rows to return. Default is `6`.
-#' @param ... Arguments passed to other functions.
+#' @param ... Additional parameters to other functions.
 #' @return
 #' A colors object with the first `n` rows.
 #'

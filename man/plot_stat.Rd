@@ -239,6 +239,9 @@ Default is \code{FALSE}.}
 \item{seed}{Random seed for reproducibility.
 Default is \code{11}.}
 }
+\value{
+A plot or list of plots, or a list with the plot and data when requested in value mode.
+}
 \description{
 Visualizes data using various plot types such as bar plots,
 rose plots, ring plots, pie charts, trend plots, area plots,

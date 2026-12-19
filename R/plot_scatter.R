@@ -181,7 +181,7 @@ plot_scatter <- function(
     return(p + facet_wrap(~cluster))
   }
   if (!is.null(marginal_type)) {
-    check_r("ggExtra", strict = TRUE, verbose = FALSE)
+    check_r("ggExtra", install = FALSE, strict = TRUE, verbose = FALSE)
     marginal_type <- match.arg(
       marginal_type,
       c("density", "histogram", "boxplot", "violin", "densigram")

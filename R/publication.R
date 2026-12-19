@@ -115,7 +115,7 @@ resolve_figure_dimensions <- function(
 #' @param tag_prefix,tag_suffix Optional prefix/suffix around panel tags.
 #' @param tag_size Font size of panel tags in points. Default is `10`.
 #' @param tag_face Font face of panel tags. Default is `"bold"`.
-#' @param tag_color Colour of panel tags. Default is `"#162739"` (matching
+#' @param tag_color Colour of panel tags. Default is `"#142334"` (matching
 #'   [theme_capped()]).
 #' @param base_family Font family for panel tags and patchwork annotation text.
 #'   Default is `""` (inherits active graphics device family).
@@ -140,28 +140,28 @@ resolve_figure_dimensions <- function(
 #' @param width,height Optional explicit canvas dimensions overriding `preset`.
 #' @param units Units for `width`, `height`, or `preset`: `"in"` (default),
 #'   `"mm"`, or `"cm"`.
-#' @param ... Additional theme elements passed to [patchwork::plot_annotation()]
-#'   `theme`.
+#' @param ... Additional parameters to other functions.
 #'
 #' @return A styled `patchwork` object. When `preset`, `width`, or `height` is
 #'   supplied (or `x` already carried a `size` attribute), `attr(out, "size")`
 #'   stores `list(width, height, units)` for seamless export with
 #'   [save_figure()].
 #'
+#' @details Named theme elements in `...` are passed to [ggplot2::theme()].
+#'   The resulting theme styles the annotations in [patchwork::plot_annotation()].
+#'
 #' @export
 #'
 #' @examples
-#' library(ggplot2)
-#' library(patchwork)
 #'
-#' p1 <- ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
-#'   geom_point(size = 2) +
+#' p1 <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) +
+#'   ggplot2::geom_point(size = 2) +
 #'   theme_capped()
-#' p2 <- ggplot(mtcars, aes(factor(cyl), mpg, fill = factor(cyl))) +
-#'   geom_boxplot(width = 0.5, alpha = 0.7) +
+#' p2 <- ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl), mpg, fill = factor(cyl))) +
+#'   ggplot2::geom_boxplot(width = 0.5, alpha = 0.7) +
 #'   theme_capped(discrete_axis = "none", grid = "y")
 #'
-#' fig <- style_patchwork(p1 | p2, preset = "overview")
+#' fig <- style_patchwork(patchwork::wrap_plots(p1, p2, nrow = 1), preset = "overview")
 #' fig
 #' attr(fig, "size")
 style_patchwork <- function(
@@ -171,7 +171,7 @@ style_patchwork <- function(
   tag_suffix = "",
   tag_size = 10,
   tag_face = "bold",
-  tag_color = "#162739",
+  tag_color = "#142334",
   base_family = "",
   collect_guides = TRUE,
   legend_position = c("bottom", "right", "top", "left", "none", "keep"),
@@ -374,9 +374,8 @@ apply_raster_family <- function(plot, family) {
 #' @export
 #'
 #' @examples
-#' library(ggplot2)
-#' p <- ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
-#'   geom_point(size = 2) +
+#' p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) +
+#'   ggplot2::geom_point(size = 2) +
 #'   theme_capped()
 #'
 #' out <- save_figure(

@@ -4,18 +4,20 @@
 #' A color system based on Chinese traditional colors with 1058 colors.
 #'
 #' @md
+#'
 #' @return
 #' A `ChineseColors` object.
 #' Detailed information can be found in [print.ChineseColors()].
 #'
 #' @importFrom grDevices rgb colorRampPalette col2rgb rgb2hsv
-#' @export
 #'
 #' @seealso
 #' [chinese_colors] for the dataset of Chinese traditional colors.
 #' [chinese_palettes] for getting Chinese color palettes.
 #' [visual_colors] for visualizing any color vector.
 #' [get_colors] for searching colors in dataset and palettes.
+#'
+#' @export
 #'
 #' @examples
 #' cc <- ChineseColors()
@@ -156,7 +158,7 @@ ChineseColors <- function() {
 #'
 #' @md
 #' @param x A `ChineseColors` object.
-#' @param ... Arguments passed to other functions.
+#' @param ... Additional parameters to other functions.
 #' @return
 #' Details of the `ChineseColors` object.
 #'

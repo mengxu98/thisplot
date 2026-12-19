@@ -115,6 +115,7 @@
 #' @param seed Random seed for reproducibility.
 #' Default is `11`.
 #'
+#' @return A plot or list of plots, or a list with the plot and data when requested in value mode.
 #' @export
 #'
 #' @examples
@@ -310,18 +311,7 @@ plot_stat <- function(
   force = FALSE,
   seed = 11
 ) {
-  rng <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
-  on.exit(
-    {
-      if (!is.null(rng)) {
-        assign(".Random.seed", rng, envir = .GlobalEnv)
-      } else if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
-        rm(".Random.seed", envir = .GlobalEnv)
-      }
-    },
-    add = TRUE
-  )
-  set.seed(seed)
+  withr::local_seed(seed)
 
   stat_type <- match.arg(stat_type)
   plot_type <- match.arg(plot_type)
@@ -427,7 +417,7 @@ plot_stat <- function(
   }
 
   if (identical(plot_type, "trend_alluvial")) {
-    check_r("ggalluvial", strict = TRUE, verbose = FALSE)
+    check_r("ggalluvial", install = FALSE, strict = TRUE, verbose = FALSE)
     if (identical(position, "dodge")) {
       log_message(
         "{.arg position} is forcibly set to {.val stack} when {.arg plot_type = 'trend_alluvial'}",
@@ -549,7 +539,7 @@ plot_stat <- function(
         message_type = "error"
       )
     }
-    check_r("venny", strict = TRUE, verbose = FALSE)
+    check_r("venny", install = FALSE, strict = TRUE, verbose = FALSE)
   }
 
   levels <- unique(
@@ -1012,7 +1002,7 @@ plot_stat <- function(
               })
             )
             if (!is.null(path_df) && nrow(path_df) > 0) {
-              check_r("geomtextpath", strict = TRUE, verbose = FALSE)
+              check_r("geomtextpath", install = FALSE, strict = TRUE, verbose = FALSE)
               geom_textpath <- thisutils::get_namespace_fun(
                 "geomtextpath",
                 "geom_textpath"
@@ -1206,22 +1196,26 @@ plot_stat <- function(
   } else if (plot_type %in% c("chord", "sankey", "venn", "upset")) {
     colors <- palette_colors(stat.by, palette = palette, palcolor = palcolor)
     nlev <- nlevels(dat_all[[split.by]])
-    chord_use_temp <- plot_type == "chord" && isTRUE(combine) && nlev > 1L
     venny_details <- list()
+    if (plot_type == "chord") {
+      check_r("circlize", install = FALSE, strict = TRUE, verbose = FALSE)
+      chord_diagram <- thisutils::get_namespace_fun("circlize", "chordDiagram")
+      circos_clear <- thisutils::get_namespace_fun("circlize", "circos.clear")
+    }
     if (plot_type == "chord" && isTRUE(combine)) {
-      if (chord_use_temp) {
-        temp <- tempfile(fileext = "png")
-        grDevices::png(temp)
+      if (nlev > 1L) {
+        temp <- withr::local_tempfile(fileext = ".png")
+        withr::local_png(temp)
         grDevices::dev.control("enable")
         if (is.null(nrow) && is.null(ncol)) {
           nrow <- ceiling(sqrt(nlev))
           ncol <- ceiling(nlev / nrow)
         }
         if (is.null(nrow)) {
-          nrow <- ceiling(sqrt(ncol))
+          nrow <- ceiling(nlev / ncol)
         }
         if (is.null(ncol)) {
-          ncol <- ceiling(sqrt(nrow))
+          ncol <- ceiling(nlev / nrow)
         }
         graphics::par(mfrow = c(nrow, ncol))
       } else {
@@ -1424,7 +1418,7 @@ plot_stat <- function(
             y = "Intersection size"
           ) +
           {
-            check_r("ggupset", strict = TRUE, verbose = FALSE)
+            check_r("ggupset", install = FALSE, strict = TRUE, verbose = FALSE)
             scale_x_upset <- thisutils::get_namespace_fun("ggupset", "scale_x_upset")
             scale_x_upset(sets = stat.by, n_intersections = 20)
           } +
@@ -1570,18 +1564,17 @@ plot_stat <- function(
         )
         m <- matrix(M, ncol = ncol(M), dimnames = dimnames(M))
         colnames(m)[is.na(colnames(m))] <- "NA"
-        check_r("circlize", strict = TRUE, verbose = FALSE)
-        chord_diagram <- thisutils::get_namespace_fun("circlize", "chordDiagram")
-        circos_clear <- thisutils::get_namespace_fun("circlize", "circos.clear")
-        chord_diagram(
-          m,
-          grid.col = colors,
-          transparency = 0.2,
-          link.lwd = 1,
-          link.lty = 1,
-          link.border = 1
+        tryCatch(
+          chord_diagram(
+            m,
+            grid.col = colors,
+            transparency = 0.2,
+            link.lwd = 1,
+            link.lty = 1,
+            link.border = 1
+          ),
+          finally = circos_clear()
         )
-        circos_clear()
         p <- grDevices::recordPlot()
       }
 
@@ -1589,12 +1582,7 @@ plot_stat <- function(
     }
   }
   if (isTRUE(combine) && plot_type == "chord") {
-    plot <- grDevices::recordPlot()
-    if (chord_use_temp) {
-      grDevices::dev.off()
-      unlink(temp)
-    }
-    return(plot)
+    return(grDevices::recordPlot())
   }
   if (isTRUE(combine) && plot_type != "chord") {
     if (length(plist) > 1) {

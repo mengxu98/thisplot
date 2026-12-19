@@ -8,13 +8,6 @@
 #' carry the suffix are skipped, so running the function twice does not
 #' complement the dark variants again.
 #'
-#' @details
-#' Other formats are not supported: there is no way to rewrite the colours of a
-#' PDF from R without rasterising it first. Re-render the figure as SVG or PNG
-#' where possible, for instance with `ggsave()`, or rasterise the PDF before
-#' inverting it. Unsupported files are only reported when they are passed as a
-#' file; a directory is scanned for the supported extensions.
-#'
 #' @md
 #' @param path Path(s) to figure files, or to directories holding them.
 #' @param output_dir Directory the dark variants are written to. Default is
@@ -26,6 +19,13 @@
 #' @param quiet Whether to suppress the per-file messages. Default is `FALSE`.
 #'
 #' @return The paths of the written files, invisibly.
+#'
+#' @details
+#' Other formats are not supported: there is no way to rewrite the colours of a
+#' PDF from R without rasterising it first. Re-render the figure as SVG or PNG
+#' where possible, for instance with `ggsave()`, or rasterise the PDF before
+#' inverting it. Unsupported files are only reported when they are passed as a
+#' file; a directory is scanned for the supported extensions.
 #'
 #' @export
 invert_figures <- function(

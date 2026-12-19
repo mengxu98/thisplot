@@ -13,8 +13,7 @@ A ggplot2 theme object.
 Remove y-axis text and ticks
 }
 \examples{
-library(ggplot2)
-ggplot(mtcars, aes(wt, mpg)) +
-  geom_point() +
+ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+  ggplot2::geom_point() +
   no_y_text()
 }

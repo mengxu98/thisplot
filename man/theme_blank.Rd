@@ -41,7 +41,7 @@ Default is \code{0.025}.}
 
 \item{line_color}{Colour of the coordinate axes. Default is \code{"black"}.}
 
-\item{...}{Arguments passed to other functions.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 A list containing ggplot2 theme objects and annotation objects.
@@ -53,9 +53,8 @@ This function creates a theme with all elements blank except for axis lines and 
 It can optionally add coordinate axes in the plot.
 }
 \examples{
-library(ggplot2)
-p <- ggplot(mtcars, aes(x = wt, y = mpg, colour = factor(cyl))) +
-  geom_point()
+p <- ggplot2::ggplot(mtcars, ggplot2::aes(x = wt, y = mpg, colour = factor(cyl))) +
+  ggplot2::geom_point()
 p + theme_blank()
 p + theme_blank(xlab = "x-axis", ylab = "y-axis")
 }

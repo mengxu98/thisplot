@@ -12,12 +12,11 @@
 #'
 #' @export
 #' @examples
-#' library(ggplot2)
-#' p <- ggplot(
+#' p <- ggplot2::ggplot(
 #'   data = mtcars,
-#'   aes(x = mpg, y = wt, colour = cyl)
+#'   ggplot2::aes(x = mpg, y = wt, colour = cyl)
 #' ) +
-#'   geom_point()
+#'   ggplot2::geom_point()
 #' get_vars(p)
 #' get_vars(p, reverse = TRUE)
 get_vars <- function(
@@ -117,11 +116,12 @@ build_patchwork <- function(
   panel_col = 8
 ) {
   default_layout <- get_namespace_fun("patchwork", "default_layout")
+  patchwork_ns <- asNamespace("patchwork")
   table_defaults <- vapply(
     c("TABLE_ROWS", "TABLE_COLS", "PANEL_ROW", "PANEL_COL"),
     function(name) {
       value <- tryCatch(
-        get(name, envir = asNamespace("patchwork")),
+        get(name, envir = patchwork_ns),
         error = function(e) NA_real_
       )
       as.numeric(value)
@@ -361,28 +361,16 @@ build_patchwork <- function(
   }
 
   axes <- x$layout$axes %||% default_layout$axes
-  if (axes %in% c("collect", "collect_x")) {
+  if (axes %in% c("collect", "collect_x", "collect_y")) {
     collect_axes_fun <- get_namespace_fun("patchwork", "collect_axes")
-    gt_new <- collect_axes_fun(gt_new, "x")
-  }
-  if (axes %in% c("collect", "collect_y")) {
-    collect_axes_fun <- get_namespace_fun("patchwork", "collect_axes")
-    gt_new <- collect_axes_fun(gt_new, "y")
+    if (axes != "collect_y") gt_new <- collect_axes_fun(gt_new, "x")
+    if (axes != "collect_x") gt_new <- collect_axes_fun(gt_new, "y")
   }
   titles <- x$layout$axis_titles %||% default_layout$axis_titles
-  if (titles %in% c("collect", "collect_x")) {
-    collect_titles_fun <- get_namespace_fun(
-      "patchwork",
-      "collect_axis_titles"
-    )
-    gt_new <- collect_titles_fun(gt_new, "x", merge = TRUE)
-  }
-  if (titles %in% c("collect", "collect_y")) {
-    collect_titles_fun <- get_namespace_fun(
-      "patchwork",
-      "collect_axis_titles"
-    )
-    gt_new <- collect_titles_fun(gt_new, "y", merge = TRUE)
+  if (titles %in% c("collect", "collect_x", "collect_y")) {
+    collect_titles_fun <- get_namespace_fun("patchwork", "collect_axis_titles")
+    if (titles != "collect_y") gt_new <- collect_titles_fun(gt_new, "x", merge = TRUE)
+    if (titles != "collect_x") gt_new <- collect_titles_fun(gt_new, "y", merge = TRUE)
   }
   gt_new <- gtable::gtable_add_grob(
     gt_new,
@@ -407,7 +395,7 @@ build_patchwork <- function(
 #'
 #' @md
 #' @param x A patchwork object.
-#' @param ... Arguments passed to other functions.
+#' @param ... Additional parameters to other functions.
 #' @return A gtable object.
 #'
 #' @export
@@ -440,7 +428,7 @@ patchwork_grob <- function(x, ...) {
 #'
 #' @md
 #' @param plot A plot object (gList, patchwork, or ggplot).
-#' @param ... Arguments passed to other functions.
+#' @param ... Additional parameters to other functions.
 #' @return A grob object.
 #'
 #' @export
@@ -466,7 +454,7 @@ as_grob <- function(plot, ...) {
 #'
 #' @md
 #' @param plot A plot object (gtable, grob, patchwork, or ggplot).
-#' @param ... Arguments passed to other functions.
+#' @param ... Additional parameters to other functions.
 #' @return A gtable object.
 #'
 #' @export
@@ -509,11 +497,10 @@ as_gtable <- function(plot, ...) {
 #' @export
 #'
 #' @examples
-#' library(ggplot2)
-#' p <- ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
-#'   geom_point()
+#' p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) +
+#'   ggplot2::geom_point()
 #' get_legend(p)
-#' get_legend(p + theme(legend.position = "bottom"), position = "bottom")
+#' get_legend(p + ggplot2::theme(legend.position = "bottom"), position = "bottom")
 get_legend <- function(plot, position = NULL) {
   plot <- as_gtable(plot)
   if (is.null(plot) || is.null(plot$layout) || is.null(plot$grobs)) {
@@ -672,12 +659,13 @@ add_grob <- function(
 }
 #' @title Convert proportions to percentages
 #'
+#' @md
 #' @param x A numeric vector.
 #'
 #' @return A numeric vector expressed as percentages.
 #'
 #' @export
-#' @md
+#'
 #' @examples
 #' to_percent(c(1, 1, 2))
 #' to_percent(c(0, 0))

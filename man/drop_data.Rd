@@ -29,19 +29,17 @@ object size when the original data contains many rows that are not displayed
 in the plot (e.g., due to scale limits or filtering).
 }
 \examples{
-library(ggplot2)
-library(patchwork)
-p <- ggplot(
+p <- ggplot2::ggplot(
   data = mtcars,
-  aes(x = mpg, y = wt, colour = cyl)
+  ggplot2::aes(x = mpg, y = wt, colour = cyl)
 ) +
-  geom_point() +
-  scale_x_continuous(limits = c(10, 30)) +
-  scale_y_continuous(limits = c(1, 6))
+  ggplot2::geom_point() +
+  ggplot2::scale_x_continuous(limits = c(10, 30)) +
+  ggplot2::scale_y_continuous(limits = c(1, 6))
 object.size(p)
 
 p_drop <- drop_data(p)
 object.size(p_drop)
 
-p / p_drop
+patchwork::wrap_plots(p, p_drop, ncol = 1)
 }
