@@ -3,6 +3,7 @@
 #' This function takes a data frame representing segments in a plot and shortens
 #' and offsets them based on the provided arguments.
 #'
+#' @md
 #' @param data A data frame containing the segments.
 #' It should have columns 'x', 'y', 'xend', and 'yend' representing the start and end points of each segment.
 #' @param shorten_start The amount to shorten the start of each segment by.
@@ -13,9 +14,7 @@
 #'
 #' @export
 #'
-#' @md
 #' @examples
-#' library(ggplot2)
 #' temp_nodes <- data.frame(
 #'   "x" = c(10, 40),
 #'   "y" = c(10, 30)
@@ -27,27 +26,27 @@
 #'   "yend" = c(30, 10)
 #' )
 #'
-#' ggplot(temp_nodes, aes(x = x, y = y)) +
-#'   geom_point(size = 12) +
-#'   xlim(0, 50) +
-#'   ylim(0, 50) +
-#'   geom_segment(
+#' ggplot2::ggplot(temp_nodes, ggplot2::aes(x = x, y = y)) +
+#'   ggplot2::geom_point(size = 12) +
+#'   ggplot2::xlim(0, 50) +
+#'   ggplot2::ylim(0, 50) +
+#'   ggplot2::geom_segment(
 #'     data = data,
-#'     aes(x = x, xend = xend, y = y, yend = yend)
+#'     ggplot2::aes(x = x, xend = xend, y = y, yend = yend)
 #'   )
 #'
-#' ggplot(temp_nodes, aes(x = x, y = y)) +
-#'   geom_point(size = 12) +
-#'   xlim(0, 50) +
-#'   ylim(0, 50) +
-#'   geom_segment(
+#' ggplot2::ggplot(temp_nodes, ggplot2::aes(x = x, y = y)) +
+#'   ggplot2::geom_point(size = 12) +
+#'   ggplot2::xlim(0, 50) +
+#'   ggplot2::ylim(0, 50) +
+#'   ggplot2::geom_segment(
 #'     data = segments_df(
 #'       data,
 #'       shorten_start = 2,
 #'       shorten_end = 3,
 #'       offset = 1
 #'     ),
-#'     aes(x = x, xend = xend, y = y, yend = yend)
+#'     ggplot2::aes(x = x, xend = xend, y = y, yend = yend)
 #'   )
 segments_df <- function(
   data,
@@ -191,7 +190,7 @@ adjust_layout <- function(
   scale = 100,
   iter = 100
 ) {
-  check_r("igraph", strict = TRUE, verbose = FALSE)
+  check_r("igraph", install = FALSE, strict = TRUE, verbose = FALSE)
   igraph_degree <- thisutils::get_namespace_fun("igraph", "degree")
   igraph_neighbors <- thisutils::get_namespace_fun("igraph", "neighbors")
   igraph_V <- thisutils::get_namespace_fun("igraph", "V")
@@ -267,6 +266,7 @@ adjust_layout <- function(
 
 #' @title Annotate plot quadrants with percentages
 #'
+#' @md
 #' @param plot A `ggplot` object.
 #' @param x Name of the x variable in `plot$data`.
 #' @param y Name of the y variable in `plot$data`.
@@ -282,7 +282,7 @@ adjust_layout <- function(
 #' @return A `ggplot` object.
 #'
 #' @export
-#' @md
+#'
 #' @examples
 #' df <- data.frame(
 #'   x = c(0.1, 0.2, 0.8, 0.9),
@@ -410,13 +410,14 @@ annotate_quadrants <- function(
 
 #' @title Clip values to a symmetric range
 #'
+#' @md
 #' @param data A data frame.
 #' @param value_col Name of the numeric column to clip.
 #'
 #' @return A list containing the clipped data frame and clipping limits.
 #'
 #' @export
-#' @md
+#'
 #' @examples
 #' df <- data.frame(avg_log2FC = c(-10, -2, 0, 2, 10))
 #' clip_symmetric_range(df)
@@ -445,6 +446,7 @@ clip_symmetric_range <- function(data, value_col = "avg_log2FC") {
 
 #' @title Jitter highlighted points deterministically
 #'
+#' @md
 #' @param data A data frame containing `x`, `y`, and `border` columns.
 #' @param jitter_width Width of the x jitter.
 #' @param jitter_height Height of the y jitter.
@@ -453,7 +455,7 @@ clip_symmetric_range <- function(data, value_col = "avg_log2FC") {
 #' @return A data frame with `x_plot` and `y_plot` columns.
 #'
 #' @export
-#' @md
+#'
 #' @examples
 #' df <- data.frame(
 #'   x = c(0, 1),
@@ -495,6 +497,7 @@ jitter_highlighted_points <- function(
 #' @description
 #' Place an image inside a plot using bounds in data coordinates.
 #'
+#' @md
 #' @param image A numeric matrix or RGB array with values in `[0, 1]`.
 #'   At full strength, any image accepted by [grDevices::as.raster()] can be used.
 #' @param xmin,xmax,ymin,ymax Raster bounds in data coordinates.
@@ -502,9 +505,10 @@ jitter_highlighted_points <- function(
 #'   blend the pixels with white. The default `1` uses the original colors.
 #'
 #' @return A ggplot2 layer to add before the other layers of a plot.
+#'
 #' @seealso [ggplot2::annotation_raster()]
-#' @md
 #' @export
+#'
 #' @examples
 #' image <- matrix(c(0.2, 0.9, 0.7, 0.4), nrow = 2)
 #' ggplot2::ggplot(iris, ggplot2::aes(Sepal.Length, Sepal.Width)) +

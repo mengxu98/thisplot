@@ -11,7 +11,7 @@ theme_this(aspect.ratio = NULL, base_size = 12, ...)
 
 \item{base_size}{Base font size}
 
-\item{...}{Arguments passed to other functions.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 A ggplot2 theme object (class \code{theme}, \code{gg}).
@@ -20,11 +20,10 @@ A ggplot2 theme object (class \code{theme}, \code{gg}).
 Default plot theme
 }
 \examples{
-library(ggplot2)
-p <- ggplot(
+p <- ggplot2::ggplot(
   data = mtcars,
-  aes(x = wt, y = mpg, colour = factor(cyl))
+  ggplot2::aes(x = wt, y = mpg, colour = factor(cyl))
 ) +
-  geom_point()
+  ggplot2::geom_point()
 p + theme_this()
 }

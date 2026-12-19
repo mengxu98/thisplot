@@ -24,7 +24,6 @@ This function takes a data frame representing segments in a plot and shortens
 and offsets them based on the provided arguments.
 }
 \examples{
-library(ggplot2)
 temp_nodes <- data.frame(
   "x" = c(10, 40),
   "y" = c(10, 30)
@@ -36,26 +35,26 @@ data <- data.frame(
   "yend" = c(30, 10)
 )
 
-ggplot(temp_nodes, aes(x = x, y = y)) +
-  geom_point(size = 12) +
-  xlim(0, 50) +
-  ylim(0, 50) +
-  geom_segment(
+ggplot2::ggplot(temp_nodes, ggplot2::aes(x = x, y = y)) +
+  ggplot2::geom_point(size = 12) +
+  ggplot2::xlim(0, 50) +
+  ggplot2::ylim(0, 50) +
+  ggplot2::geom_segment(
     data = data,
-    aes(x = x, xend = xend, y = y, yend = yend)
+    ggplot2::aes(x = x, xend = xend, y = y, yend = yend)
   )
 
-ggplot(temp_nodes, aes(x = x, y = y)) +
-  geom_point(size = 12) +
-  xlim(0, 50) +
-  ylim(0, 50) +
-  geom_segment(
+ggplot2::ggplot(temp_nodes, ggplot2::aes(x = x, y = y)) +
+  ggplot2::geom_point(size = 12) +
+  ggplot2::xlim(0, 50) +
+  ggplot2::ylim(0, 50) +
+  ggplot2::geom_segment(
     data = segments_df(
       data,
       shorten_start = 2,
       shorten_end = 3,
       offset = 1
     ),
-    aes(x = x, xend = xend, y = y, yend = yend)
+    ggplot2::aes(x = x, xend = xend, y = y, yend = yend)
   )
 }

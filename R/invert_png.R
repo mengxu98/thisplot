@@ -22,7 +22,7 @@ invert_png <- function(path, output = NULL, quiet = FALSE) {
       message_type = "error"
     )
   }
-  check_r("png", strict = TRUE, verbose = FALSE)
+  check_r("png", install = FALSE, strict = TRUE, verbose = FALSE)
 
   if (is.null(output)) {
     output <- if (grepl("\\.png$", path, ignore.case = TRUE)) {

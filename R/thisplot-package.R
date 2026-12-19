@@ -5,9 +5,9 @@
 #' @description
 #' Provides utility functions for data visualization and plotting in R. Includes functions for color manipulation, plot customization, panel size control, data optimization for plots, and layout adjustments. Designed to enhance workflows with ggplot2, patchwork, and ComplexHeatmap.
 #'
-#' @author Meng Xu (Maintainer), \email{mengxu98@qq.com}
+#' @author Meng Xu (Maintainer), <mengxu98@qq.com>
 #'
-#' @source \url{https://mengxu98.github.io/thisplot/}
+#' @source <https://mengxu98.github.io/thisplot/>
 #'
 #' @md
 #' @docType package
@@ -28,7 +28,7 @@
 #' A character vector with class `thisplot_logo`.
 #'
 #' @references
-#' \url{https://github.com/tidyverse/tidyverse/blob/main/R/logo.R}
+#' <https://github.com/tidyverse/tidyverse/blob/main/R/logo.R>
 #'
 #' @export
 #' @examples
@@ -74,15 +74,14 @@ thisplot_logo <- function(unicode = cli::is_utf8_output()) {
 
 #' @title Print logo
 #'
+#' @md
 #' @param x Input information.
-#' @param ... Arguments passed to other functions.
-#' @return Print the ASCII logo
-#'
+#' @param ... Additional parameters to other functions.
 #' @method print thisplot_logo
 #'
-#' @export
+#' @return Print the ASCII logo
 #'
-#' @md
+#' @export
 print.thisplot_logo <- function(x, ...) {
   cat(x, ..., sep = "\n")
   invisible(x)

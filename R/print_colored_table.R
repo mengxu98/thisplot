@@ -10,6 +10,7 @@
 #' the output supports ANSI colors (a terminal or RStudio, or when
 #' `options(thisplot.colors = TRUE)` is set); captured output stays clean.
 #'
+#' @md
 #' @param x A data frame.
 #' @param color_by A character vector of column names to color, or a named list
 #' of color sources. If `NULL` (default), colors are assigned according to
@@ -22,11 +23,11 @@
 #' or column colors, or columns without explicit colors.
 #' @param by Whether default palette colors are assigned by `"col"` (default)
 #' or `"row"`.
-#' @param ... Arguments passed to other functions.
+#' @param ... Additional parameters to other functions.
+#'
 #' @return `x` invisibly.
 #' @export
 #'
-#' @md
 #' @examples
 #' t1 <- data.frame(
 #'   name = c("a", "b", "c"),

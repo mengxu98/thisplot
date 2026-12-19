@@ -77,7 +77,7 @@ scatter_layers <- function(
         message_type = "error"
       )
     }
-    check_r("scattermore", strict = TRUE, verbose = FALSE)
+    check_r("scattermore", install = FALSE, strict = TRUE, verbose = FALSE)
     geom <- thisutils::get_namespace_fun("scattermore", "geom_scattermore")
   } else {
     geom <- ggplot2::geom_point

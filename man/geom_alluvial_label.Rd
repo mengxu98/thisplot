@@ -46,7 +46,7 @@ geom_alluvial_label(
 
 \item{inherit.aes}{Should the geom inherit aesthetics.}
 
-\item{...}{Arguments passed to other functions.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 A ggplot layer.

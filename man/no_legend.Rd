@@ -13,8 +13,7 @@ A ggplot2 theme object.
 Remove the legend
 }
 \examples{
-library(ggplot2)
-ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
-  geom_point() +
+ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) +
+  ggplot2::geom_point() +
   no_legend()
 }

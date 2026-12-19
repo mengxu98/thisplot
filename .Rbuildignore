@@ -27,3 +27,7 @@
 ^\.codegraph$
 ^\.env$
 ^\.reasonix$
+^tmp$
+^.*\.o$
+^.*\.so$
+^.*\.dll$

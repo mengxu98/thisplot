@@ -9,7 +9,7 @@
 \arguments{
 \item{x}{Input information.}
 
-\item{...}{Arguments passed to other functions.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 Print the ASCII logo

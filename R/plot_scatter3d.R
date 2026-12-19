@@ -81,7 +81,7 @@ plot_scatter3d <- function(
       )
     }
   }
-  check_r("plotly", strict = TRUE, verbose = FALSE)
+  check_r("plotly", install = FALSE, strict = TRUE, verbose = FALSE)
   plot_ly <- thisutils::get_namespace_fun("plotly", "plot_ly")
   add_trace <- thisutils::get_namespace_fun("plotly", "add_trace")
   layout <- thisutils::get_namespace_fun("plotly", "layout")

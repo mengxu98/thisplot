@@ -1,15 +1,15 @@
 #' @title Rectangles with a physical corner radius
 #'
-#' @md
 #' @description
 #' Draw rectangles from `xmin`, `xmax`, `ymin`, and `ymax` aesthetics. The
 #' corner radius is measured in millimetres and stays fixed when axis limits
 #' change. Fill, alpha, colour, linewidth, and linetype follow rectangle
 #' aesthetics. Cartesian coordinates and coordinate flipping are supported.
 #'
+#' @md
 #' @param mapping,data,stat,position,na.rm,show.legend,inherit.aes
 #'   Standard ggplot2 layer arguments.
-#' @param ... Arguments passed to other functions.
+#' @param ... Additional parameters to other functions.
 #' @param radius One finite, nonnegative corner radius in millimetres.
 #' @return A ggplot2 layer.
 #' @export

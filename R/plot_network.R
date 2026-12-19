@@ -110,7 +110,7 @@ plot_network <- function(
   label.bg = "white",
   label.bg.r = 0.1,
   highlight = NULL,
-  highlight.color = "red",
+  highlight.color = "#F5391C",
   highlight.size = 6,
   title = NULL,
   aspect.ratio = 1,
@@ -204,7 +204,7 @@ plot_network <- function(
     node[["..x"]] <- as.numeric(node[[node_coord[1]]])
     node[["..y"]] <- as.numeric(node[[node_coord[2]]])
   } else {
-    check_r("igraph", strict = TRUE, verbose = FALSE)
+    check_r("igraph", install = FALSE, strict = TRUE, verbose = FALSE)
     graph_from_data_frame <- thisutils::get_namespace_fun("igraph", "graph_from_data_frame")
     layout_with_fr <- thisutils::get_namespace_fun("igraph", "layout_with_fr")
     layout_with_kk <- thisutils::get_namespace_fun("igraph", "layout_with_kk")
@@ -227,20 +227,7 @@ plot_network <- function(
       vertices = data.frame(name = node[["..name"]])
     )
     if (!is.null(seed)) {
-      rng <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
-      on.exit(
-        {
-          if (!is.null(rng)) {
-            assign(".Random.seed", rng, envir = .GlobalEnv)
-          } else if (
-            exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
-          ) {
-            rm(".Random.seed", envir = .GlobalEnv)
-          }
-        },
-        add = TRUE
-      )
-      set.seed(seed)
+      withr::local_seed(seed)
     }
     xy <- switch(layout,
       fr = layout_with_fr(graph),
@@ -436,7 +423,7 @@ plot_network <- function(
     ggplot2::scale_fill_manual(
       values = node_palcolor,
       name = if (is.null(node_group)) NULL else node_group,
-      na.value = "#CFD8DC"
+      na.value = "#D4DDE1"
     )
   if (!is.null(node_group)) {
     p <- p +

@@ -10,15 +10,14 @@ NULL
 #' @description
 #' A dataset containing optimized traditional Chinese colors.
 #' These colors are extracted from those books:
-#' \itemize{
-#' \item{Chinese Traditional Colors - Color Aesthetics in the Forbidden City (ISBN: 9787521716054)}
-#' \item{Chinese Beautiful Colors - The Most Chinese Culture Vol.3 (ISBN: 9781672897198)}
-#' \item{Chinese Colors (ISBN: 9787558016479)}
-#' \item{Chinese Journal of Chromatography (ISSN 1000-8713)}
-#' \item{Chinese Color Atlas}
-#' }
 #'
-#' Thanks to the author of the \href{https://book.douban.com/review/14384195/}{blog} for providing the data.
+#' - Chinese Traditional Colors - Color Aesthetics in the Forbidden City (ISBN: 9787521716054)
+#' - Chinese Beautiful Colors - The Most Chinese Culture Vol.3 (ISBN: 9781672897198)
+#' - Chinese Colors (ISBN: 9787558016479)
+#' - Chinese Journal of Chromatography (ISSN 1000-8713)
+#' - Chinese Color Atlas
+#'
+#' Thanks to the author of the [blog](https://book.douban.com/review/14384195/) for providing the data.
 #'
 #' @concept data
 #' @name chinese_colors

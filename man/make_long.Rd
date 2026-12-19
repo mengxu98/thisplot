@@ -11,7 +11,7 @@ make_long(.df, value = NULL, ...)
 
 \item{value}{if each row have a weight this weight could be kept by providing column name of weight.}
 
-\item{...}{Arguments passed to other functions.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 a longer data frame

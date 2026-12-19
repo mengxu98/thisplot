@@ -31,7 +31,8 @@ Imports:
     scales,
     stats,
     thisutils (>= 0.5.4),
-    utils
+    utils,
+    withr
 Suggests:
     circlize,
     ComplexHeatmap,

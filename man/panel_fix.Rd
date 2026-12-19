@@ -75,7 +75,7 @@ Default is \code{FALSE}.}
 \code{options(log_message.verbose)} or \code{TRUE} when that option is unset.
 Warnings still signal and errors still stop when \code{FALSE}.}
 
-\item{...}{Arguments passed to other functions.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 If \code{return_grob} is \code{TRUE}, returns a gtable object.
@@ -88,12 +88,11 @@ The latter is obviously more important to control the final result of a plot.
 This function can set the panel width/height of plot to a fixed value and rasterize it.
 }
 \examples{
-library(ggplot2)
-p <- ggplot(
-  data = mtcars, aes(x = mpg, y = wt, colour = cyl)
+p <- ggplot2::ggplot(
+  data = mtcars, ggplot2::aes(x = mpg, y = wt, colour = cyl)
 ) +
-  geom_point() +
-  facet_wrap(~gear, nrow = 2)
+  ggplot2::geom_point() +
+  ggplot2::facet_wrap(~gear, nrow = 2)
 # fix the size of panel
 panel_fix(
   p,

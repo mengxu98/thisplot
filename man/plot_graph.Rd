@@ -15,7 +15,7 @@ plot_graph(
   node_size = 4,
   node_alpha = 1,
   node_highlight = NULL,
-  node_highlight_color = "red",
+  node_highlight_color = "#F5391C",
   label = FALSE,
   label.size = 3.5,
   label.fg = "white",
@@ -38,7 +38,7 @@ plot_graph(
   edge_shorten = 0,
   edge_offset = 0,
   edge_highlight = NULL,
-  edge_highlight_color = "red",
+  edge_highlight_color = "#F5391C",
   transition_threshold = 0.01,
   transition_line = c("straight", "curved"),
   transition_line_curvature = 0.3,
@@ -52,7 +52,7 @@ plot_graph(
   transition_shorten = 0.05,
   transition_offset = 0,
   transition_highlight = NULL,
-  transition_highlight_color = "red",
+  transition_highlight_color = "#F5391C",
   aspect.ratio = 1,
   title = NULL,
   subtitle = NULL,
@@ -182,6 +182,9 @@ plot_graph(
 
 \item{return_layer}{Whether to return the plot layers as a list.
 Defaults is \code{FALSE}.}
+}
+\value{
+A ggplot object or a list of layers when \code{return_layer} is true.
 }
 \description{
 A function to plot a graph with nodes and edges.

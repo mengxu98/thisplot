@@ -26,3 +26,7 @@ README.html
 config.toml
 .config.toml.lock
 *.Rcheck
+tmp/
+*.o
+*.so
+*.dll

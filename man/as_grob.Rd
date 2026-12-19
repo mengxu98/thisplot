@@ -9,7 +9,7 @@ as_grob(plot, ...)
 \arguments{
 \item{plot}{A plot object (gList, patchwork, or ggplot).}
 
-\item{...}{Arguments passed to other functions.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 A grob object.

@@ -23,9 +23,8 @@ are empty \code{zeroGrob}s. This helper returns the first non-empty legend, or
 the legend at \code{position} when that argument is set.
 }
 \examples{
-library(ggplot2)
-p <- ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
-  geom_point()
+p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) +
+  ggplot2::geom_point()
 get_legend(p)
-get_legend(p + theme(legend.position = "bottom"), position = "bottom")
+get_legend(p + ggplot2::theme(legend.position = "bottom"), position = "bottom")
 }

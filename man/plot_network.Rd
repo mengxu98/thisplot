@@ -37,7 +37,7 @@ plot_network(
   label.bg = "white",
   label.bg.r = 0.1,
   highlight = NULL,
-  highlight.color = "red",
+  highlight.color = "#F5391C",
   highlight.size = 6,
   title = NULL,
   aspect.ratio = 1,

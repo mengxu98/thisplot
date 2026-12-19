@@ -28,7 +28,7 @@ visual_colors <- function(
   label_mode = c("auto", "chinese", "pinyin", "rgb", "hex")
 ) {
   label_mode <- match.arg(label_mode)
-  check_r("htmltools", strict = TRUE, verbose = FALSE)
+  check_r("htmltools", install = FALSE, strict = TRUE, verbose = FALSE)
   html_raw <- thisutils::get_namespace_fun("htmltools", "HTML")
   html_tags <- thisutils::get_namespace_fun("htmltools", "tags")
   html_browsable <- thisutils::get_namespace_fun("htmltools", "browsable")

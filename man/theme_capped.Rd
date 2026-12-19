@@ -39,8 +39,8 @@ rendering directly on an Arial-capable device.}
 \item{aspect.ratio}{Optional aspect ratio of the panel.}
 
 \item{palette}{Built-in colour token preset: \code{"slate"} (default, deep
-slate ink \verb{#162739}, slate axis \verb{#64748b}, light slate grid \verb{#e6ebf1},
-and borderless strip \verb{#e9eef3}) or \code{"black"}.}
+slate ink \verb{#142334}, slate axis \verb{#6B798E}, light slate grid \verb{#EAEEF1},
+and borderless strip \verb{#EAEEF1}) or \code{"black"}.}
 
 \item{cap}{Capping behaviour for continuous axes: \code{"both"} (default),
 \code{"lower"}, \code{"upper"}, or \code{"none"}.}
@@ -82,7 +82,7 @@ Default is \code{5}.}
 guides (and \code{enclose_limits} hook). Set to \code{FALSE} to return a plain
 \code{ggplot2} \code{theme} object.}
 
-\item{...}{Additional theme arguments passed to \code{\link[ggplot2:theme]{ggplot2::theme()}}.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 If \code{guides = TRUE}, a list containing a \code{ggplot2} \code{theme} object and
@@ -101,22 +101,24 @@ are capped (\code{cap = "both"}) and discrete axes remain uncapped
 single-break facets. Set \code{guides = FALSE} if you need a standalone \code{theme}
 object (for example, to pass to \code{\link[ggplot2:theme_set]{ggplot2::theme_set()}}).
 }
+\details{
+Arguments in \code{...} are forwarded to \code{\link[ggplot2:theme]{ggplot2::theme()}}.
+}
 \examples{
-library(ggplot2)
 
 # Continuous x continuous: both axes capped at outermost ticks
-ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
-  geom_point(size = 2.2) +
+ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) +
+  ggplot2::geom_point(size = 2.2) +
   theme_capped()
 
 # Discrete x continuous bar plot: y-axis capped, x-axis keeps full baseline
-ggplot(mtcars, aes(factor(cyl))) +
-  geom_bar(width = 0.6) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl))) +
+  ggplot2::geom_bar(width = 0.6) +
+  ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0, 0.05))) +
   theme_capped(grid = "y")
 
 # Box plot: hide discrete axis line and ticks automatically
-ggplot(mtcars, aes(factor(cyl), mpg)) +
-  geom_boxplot(width = 0.5) +
+ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl), mpg)) +
+  ggplot2::geom_boxplot(width = 0.5) +
   theme_capped(discrete_axis = "none", grid = "y")
 }

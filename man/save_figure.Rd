@@ -76,9 +76,8 @@ physical dimensions from \code{attr(plot, "size")} when produced by
 \code{\link[=plot_autocompose]{plot_autocompose()}}.
 }
 \examples{
-library(ggplot2)
-p <- ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
-  geom_point(size = 2) +
+p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) +
+  ggplot2::geom_point(size = 2) +
   theme_capped()
 
 out <- save_figure(

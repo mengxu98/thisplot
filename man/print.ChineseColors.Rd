@@ -9,7 +9,7 @@
 \arguments{
 \item{x}{A \code{ChineseColors} object.}
 
-\item{...}{Arguments passed to other functions.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 Details of the \code{ChineseColors} object.

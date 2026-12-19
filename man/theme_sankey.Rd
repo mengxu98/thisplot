@@ -36,6 +36,9 @@ theme_sankey_bump(
 
 \item{base_rect_size}{Base size for rect elements.}
 }
+\value{
+A ggplot2 theme for a Sankey or alluvial plot.
+}
 \description{
 Minimal themes for sankey, alluvial and sankey bump plots
 }

@@ -23,7 +23,7 @@
 #' `x_grid`, the grid coordinates, and `v_grid`, the smoothed velocity vectors on the grid.
 #'
 #' @references
-#' \url{https://github.com/theislab/scvelo/blob/master/scvelo/plotting/velocity_embedding_grid.py}
+#' <https://github.com/theislab/scvelo/blob/master/scvelo/plotting/velocity_embedding_grid.py>
 #'
 #' @export
 compute_velocity_on_grid <- function(
@@ -58,7 +58,7 @@ compute_velocity_on_grid <- function(
   }
   x_grid <- as_matrix(expand.grid(grs))
 
-  check_r("proxyC", strict = TRUE, verbose = FALSE)
+  check_r("proxyC", install = FALSE, strict = TRUE, verbose = FALSE)
   proxyc_dist <- thisutils::get_namespace_fun("proxyC", "dist")
   d <- proxyc_dist(
     x = thisutils::as_matrix(x_emb, return_sparse = TRUE),

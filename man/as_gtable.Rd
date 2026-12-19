@@ -9,7 +9,7 @@ as_gtable(plot, ...)
 \arguments{
 \item{plot}{A plot object (gtable, grob, patchwork, or ggplot).}
 
-\item{...}{Arguments passed to other functions.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 A gtable object.

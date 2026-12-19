@@ -9,7 +9,7 @@
 \arguments{
 \item{x}{A colors object (data frame with color information).}
 
-\item{...}{Arguments passed to other functions.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 Details of the colors objec.

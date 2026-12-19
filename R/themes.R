@@ -3,18 +3,17 @@
 #' @md
 #' @param aspect.ratio Aspect ratio of the panel.
 #' @param base_size Base font size
-#' @param ... Arguments passed to other functions.
+#' @param ... Additional parameters to other functions.
 #' @return A ggplot2 theme object (class `theme`, `gg`).
 #'
 #' @export
 #'
 #' @examples
-#' library(ggplot2)
-#' p <- ggplot(
+#' p <- ggplot2::ggplot(
 #'   data = mtcars,
-#'   aes(x = wt, y = mpg, colour = factor(cyl))
+#'   ggplot2::aes(x = wt, y = mpg, colour = factor(cyl))
 #' ) +
-#'   geom_point()
+#'   ggplot2::geom_point()
 #' p + theme_this()
 theme_this <- function(
   aspect.ratio = NULL,
@@ -265,10 +264,10 @@ capped_palette_tokens <- function(palette = c("slate", "black")) {
   palette <- match.arg(palette)
   if (identical(palette, "slate")) {
     list(
-      ink = "#162739",
-      axis_color = "#64748b",
-      grid_color = "#e6ebf1",
-      strip_fill = "#e9eef3"
+      ink = "#142334",
+      axis_color = "#6B798E",
+      grid_color = "#EAEEF1",
+      strip_fill = "#EAEEF1"
     )
   } else {
     list(
@@ -303,8 +302,8 @@ capped_palette_tokens <- function(palette = c("slate", "black")) {
 #'   rendering directly on an Arial-capable device.
 #' @param aspect.ratio Optional aspect ratio of the panel.
 #' @param palette Built-in colour token preset: `"slate"` (default, deep
-#'   slate ink `#162739`, slate axis `#64748b`, light slate grid `#e6ebf1`,
-#'   and borderless strip `#e9eef3`) or `"black"`.
+#'   slate ink `#142334`, slate axis `#6B798E`, light slate grid `#EAEEF1`,
+#'   and borderless strip `#EAEEF1`) or `"black"`.
 #' @param cap Capping behaviour for continuous axes: `"both"` (default),
 #'   `"lower"`, `"upper"`, or `"none"`.
 #' @param cap_x,cap_y Optional axis-specific overrides for `cap`.
@@ -333,30 +332,31 @@ capped_palette_tokens <- function(palette = c("slate", "black")) {
 #' @param guides Logical; if `TRUE` (default), attach scale-aware capped axis
 #'   guides (and `enclose_limits` hook). Set to `FALSE` to return a plain
 #'   `ggplot2` `theme` object.
-#' @param ... Additional theme arguments passed to [ggplot2::theme()].
+#' @param ... Additional parameters to other functions.
 #'
 #' @return If `guides = TRUE`, a list containing a `ggplot2` `theme` object and
 #'   a `guides` specification; if `guides = FALSE`, a `ggplot2` `theme` object.
 #'
+#' @details Arguments in `...` are forwarded to [ggplot2::theme()].
+#'
 #' @export
 #'
 #' @examples
-#' library(ggplot2)
 #'
 #' # Continuous x continuous: both axes capped at outermost ticks
-#' ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
-#'   geom_point(size = 2.2) +
+#' ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) +
+#'   ggplot2::geom_point(size = 2.2) +
 #'   theme_capped()
 #'
 #' # Discrete x continuous bar plot: y-axis capped, x-axis keeps full baseline
-#' ggplot(mtcars, aes(factor(cyl))) +
-#'   geom_bar(width = 0.6) +
-#'   scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+#' ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl))) +
+#'   ggplot2::geom_bar(width = 0.6) +
+#'   ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0, 0.05))) +
 #'   theme_capped(grid = "y")
 #'
 #' # Box plot: hide discrete axis line and ticks automatically
-#' ggplot(mtcars, aes(factor(cyl), mpg)) +
-#'   geom_boxplot(width = 0.5) +
+#' ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl), mpg)) +
+#'   ggplot2::geom_boxplot(width = 0.5) +
 #'   theme_capped(discrete_axis = "none", grid = "y")
 theme_capped <- function(
   base_size = 11,
@@ -599,7 +599,7 @@ theme_capped <- function(
 #' @param arrow_length Length of the coordinate arrow heads in `"snpc"`.
 #'   Default is `0.025`.
 #' @param line_color Colour of the coordinate axes. Default is `"black"`.
-#' @param ... Arguments passed to other functions.
+#' @param ... Additional parameters to other functions.
 #' @return A list containing ggplot2 theme objects and annotation objects.
 #' If `add_coord` is `TRUE`, returns a list with coordinate arrows;
 #' otherwise returns a list with theme only.
@@ -607,9 +607,8 @@ theme_capped <- function(
 #' @export
 #'
 #' @examples
-#' library(ggplot2)
-#' p <- ggplot(mtcars, aes(x = wt, y = mpg, colour = factor(cyl))) +
-#'   geom_point()
+#' p <- ggplot2::ggplot(mtcars, ggplot2::aes(x = wt, y = mpg, colour = factor(cyl))) +
+#'   ggplot2::geom_point()
 #' p + theme_blank()
 #' p + theme_blank(xlab = "x-axis", ylab = "y-axis")
 theme_blank <- function(
@@ -722,14 +721,14 @@ theme_blank <- function(
 
 #' @title Remove the legend
 #'
+#' @md
+#'
 #' @return A ggplot2 theme object.
 #' @export
 #'
-#' @md
 #' @examples
-#' library(ggplot2)
-#' ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
-#'   geom_point() +
+#' ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) +
+#'   ggplot2::geom_point() +
 #'   no_legend()
 no_legend <- function() {
   theme(legend.position = "none")
@@ -737,14 +736,14 @@ no_legend <- function() {
 
 #' @title Remove plot margins
 #'
+#' @md
+#'
 #' @return A ggplot2 theme object.
 #' @export
 #'
-#' @md
 #' @examples
-#' library(ggplot2)
-#' ggplot(mtcars, aes(wt, mpg)) +
-#'   geom_point() +
+#' ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+#'   ggplot2::geom_point() +
 #'   no_margin()
 no_margin <- function() {
   theme(plot.margin = margin(0, 0, 0, 0, unit = "lines"))
@@ -752,14 +751,14 @@ no_margin <- function() {
 
 #' @title Remove x-axis text and ticks
 #'
+#' @md
+#'
 #' @return A ggplot2 theme object.
 #' @export
 #'
-#' @md
 #' @examples
-#' library(ggplot2)
-#' ggplot(mtcars, aes(wt, mpg)) +
-#'   geom_point() +
+#' ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+#'   ggplot2::geom_point() +
 #'   no_x_text()
 no_x_text <- function() {
   theme(
@@ -770,14 +769,14 @@ no_x_text <- function() {
 
 #' @title Remove y-axis text and ticks
 #'
+#' @md
+#'
 #' @return A ggplot2 theme object.
 #' @export
 #'
-#' @md
 #' @examples
-#' library(ggplot2)
-#' ggplot(mtcars, aes(wt, mpg)) +
-#'   geom_point() +
+#' ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+#'   ggplot2::geom_point() +
 #'   no_y_text()
 no_y_text <- function() {
   theme(

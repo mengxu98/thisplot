@@ -25,12 +25,11 @@ if \code{TRUE}, returns unused variables.
 Get used vars in a ggplot object
 }
 \examples{
-library(ggplot2)
-p <- ggplot(
+p <- ggplot2::ggplot(
   data = mtcars,
-  aes(x = mpg, y = wt, colour = cyl)
+  ggplot2::aes(x = mpg, y = wt, colour = cyl)
 ) +
-  geom_point()
+  ggplot2::geom_point()
 get_vars(p)
 get_vars(p, reverse = TRUE)
 }

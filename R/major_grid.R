@@ -15,9 +15,8 @@
 #' @export
 #'
 #' @examples
-#' library(ggplot2)
-#' p <- ggplot(mtcars, aes(wt, mpg)) +
-#'   geom_point()
+#' p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+#'   ggplot2::geom_point()
 #' major_grid(p, grid_major = TRUE)
 major_grid <- function(
   plot,

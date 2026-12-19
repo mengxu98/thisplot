@@ -31,7 +31,7 @@ or column colors, or columns without explicit colors.}
 \item{by}{Whether default palette colors are assigned by \code{"col"} (default)
 or \code{"row"}.}
 
-\item{...}{Arguments passed to other functions.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 \code{x} invisibly.

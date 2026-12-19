@@ -21,7 +21,7 @@ geom_round_rect(
 
 \item{radius}{One finite, nonnegative corner radius in millimetres.}
 
-\item{...}{Arguments passed to other functions.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 A ggplot2 layer.
