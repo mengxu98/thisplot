@@ -33,7 +33,7 @@ geom_sankey_bump(
 
 \item{inherit.aes}{Should the geom inherit aesthetics.}
 
-\item{...}{Arguments passed to other functions.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 A ggplot layer.

@@ -31,11 +31,10 @@
 #' @export
 #'
 #' @examples
-#' library(ggplot2)
-#' p <- ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
-#'   geom_point()
+#' p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) +
+#'   ggplot2::geom_point()
 #' p1 <- p +
-#'   labs(title = "Fuel economy by vehicle weight")
+#'   ggplot2::labs(title = "Fuel economy by vehicle weight")
 #' p1
 #'
 #' p2 <- plot_autosize(p)

@@ -25,12 +25,11 @@ This function keeps only the columns that are actually used in the plot
 the object size when the original data contains many unused columns.
 }
 \examples{
-library(ggplot2)
-p <- ggplot(
+p <- ggplot2::ggplot(
   data = mtcars,
-  aes(x = mpg, y = wt, colour = cyl)
+  ggplot2::aes(x = mpg, y = wt, colour = cyl)
 ) +
-  geom_point()
+  ggplot2::geom_point()
 object.size(p)
 colnames(p$data)
 

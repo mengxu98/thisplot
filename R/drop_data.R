@@ -15,29 +15,27 @@
 #' @export
 #'
 #' @examples
-#' library(ggplot2)
-#' library(patchwork)
-#' p <- ggplot(
+#' p <- ggplot2::ggplot(
 #'   data = mtcars,
-#'   aes(x = mpg, y = wt, colour = cyl)
+#'   ggplot2::aes(x = mpg, y = wt, colour = cyl)
 #' ) +
-#'   geom_point() +
-#'   scale_x_continuous(limits = c(10, 30)) +
-#'   scale_y_continuous(limits = c(1, 6))
+#'   ggplot2::geom_point() +
+#'   ggplot2::scale_x_continuous(limits = c(10, 30)) +
+#'   ggplot2::scale_y_continuous(limits = c(1, 6))
 #' object.size(p)
 #'
 #' p_drop <- drop_data(p)
 #' object.size(p_drop)
 #'
-#' p / p_drop
+#' patchwork::wrap_plots(p, p_drop, ncol = 1)
 drop_data <- function(p) {
   UseMethod(generic = "drop_data", object = p)
 }
 
-#' @export
+#' @md
 #' @rdname drop_data
 #' @method drop_data ggplot
-#' @md
+#' @export
 drop_data.ggplot <- function(p) {
   p@scales <- p$scales$clone()
 
@@ -98,10 +96,10 @@ drop_data.ggplot <- function(p) {
   return(p)
 }
 
-#' @export
+#' @md
 #' @rdname drop_data
 #' @method drop_data patchwork
-#' @md
+#' @export
 drop_data.patchwork <- function(p) {
   for (i in seq_along(p$patches$plots)) {
     p$patches$plots[[i]] <- drop_data(p$patches$plots[[i]])
@@ -109,10 +107,10 @@ drop_data.patchwork <- function(p) {
   drop_data.ggplot(p)
 }
 
-#' @export
+#' @md
 #' @rdname drop_data
 #' @method drop_data default
-#' @md
+#' @export
 drop_data.default <- function(p) {
   p
 }

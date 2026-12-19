@@ -64,6 +64,7 @@
 #' @param return_layer Whether to return the plot layers as a list.
 #' Defaults is `FALSE`.
 #'
+#' @return A ggplot object or a list of layers when `return_layer` is true.
 #' @export
 #'
 #' @examples
@@ -108,7 +109,7 @@ plot_graph <- function(
   node_size = 4,
   node_alpha = 1,
   node_highlight = NULL,
-  node_highlight_color = "red",
+  node_highlight_color = "#F5391C",
   label = FALSE,
   label.size = 3.5,
   label.fg = "white",
@@ -131,7 +132,7 @@ plot_graph <- function(
   edge_shorten = 0,
   edge_offset = 0,
   edge_highlight = NULL,
-  edge_highlight_color = "red",
+  edge_highlight_color = "#F5391C",
   transition_threshold = 0.01,
   transition_line = c("straight", "curved"),
   transition_line_curvature = 0.3,
@@ -145,7 +146,7 @@ plot_graph <- function(
   transition_shorten = 0.05,
   transition_offset = 0,
   transition_highlight = NULL,
-  transition_highlight_color = "red",
+  transition_highlight_color = "#F5391C",
   aspect.ratio = 1,
   title = NULL,
   subtitle = NULL,
@@ -444,7 +445,7 @@ plot_graph <- function(
       )
     )
     if (!is.null(transition)) {
-      check_r("ggnewscale", strict = TRUE, verbose = FALSE)
+      check_r("ggnewscale", install = FALSE, strict = TRUE, verbose = FALSE)
       new_scale <- thisutils::get_namespace_fun("ggnewscale", "new_scale")
       edge_layer <- c(edge_layer, list(new_scale("linewidth")))
     }
@@ -606,7 +607,7 @@ plot_graph <- function(
           )
         }
       }
-      check_r("ggnewscale", strict = TRUE, verbose = FALSE)
+      check_r("ggnewscale", install = FALSE, strict = TRUE, verbose = FALSE)
       new_scale <- thisutils::get_namespace_fun("ggnewscale", "new_scale")
       trans_layer <- c(
         trans_layer,

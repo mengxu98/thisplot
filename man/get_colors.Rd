@@ -10,7 +10,7 @@ get_colors(palettes = NULL, ...)
 \item{palettes}{Optional. A named list of palettes to search in.
 If \code{NULL} (default), searches in all available palettes.}
 
-\item{...}{Arguments passed to other functions.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 A data frame with class \code{colors} containing matching color information.
@@ -37,10 +37,9 @@ get_colors("#2B73AF", palettes = NULL)
 get_colors("cyan", palettes = "ChineseSet64")
 
 # Get the factor-color mapping used in a ggplot object
-library(ggplot2)
-p <- ggplot(mtcars, aes(mpg, wt, color = factor(cyl))) +
-  geom_point() +
-  scale_color_manual(values = get_colors("Paired", palettes = NULL)$hex)
+p <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg, wt, color = factor(cyl))) +
+  ggplot2::geom_point() +
+  ggplot2::scale_color_manual(values = get_colors("Paired", palettes = NULL)$hex)
 get_colors(p, palettes = NULL)
 }
 \seealso{

@@ -25,7 +25,7 @@
 #' Default is `FALSE`.
 #' @param save `NULL` or the file name used to save the plot.
 #' @param bg_color The background color of the plot.
-#' @param ... Arguments passed to other functions.
+#' @param ... Additional parameters to other functions.
 #' @return If `return_grob` is `TRUE`, returns a gtable object.
 #' Otherwise, returns a patchwork object with fixed panel sizes.
 #' The returned object has a `size` attribute containing width, height, and units.
@@ -33,12 +33,11 @@
 #' @export
 #'
 #' @examples
-#' library(ggplot2)
-#' p <- ggplot(
-#'   data = mtcars, aes(x = mpg, y = wt, colour = cyl)
+#' p <- ggplot2::ggplot(
+#'   data = mtcars, ggplot2::aes(x = mpg, y = wt, colour = cyl)
 #' ) +
-#'   geom_point() +
-#'   facet_wrap(~gear, nrow = 2)
+#'   ggplot2::geom_point() +
+#'   ggplot2::facet_wrap(~gear, nrow = 2)
 #' # fix the size of panel
 #' panel_fix(
 #'   p,
@@ -380,8 +379,8 @@ panel_fix <- function(
 }
 
 #' @rdname panel_fix
-#' @export
 #' @md
+#' @export
 panel_fix_overall <- function(
   x,
   panel_index = NULL,
@@ -634,6 +633,7 @@ panel_fix_overall <- function(
   )
 
   if (isTRUE(raster)) {
+    check_r(c("png", "ragg"), install = FALSE, strict = TRUE, verbose = FALSE)
     for (i in seq_along(panel_index)) {
       index <- panel_index[i]
       g <- g_new <- gtable$grobs[[index]]
@@ -660,7 +660,7 @@ panel_fix_overall <- function(
           g_new[["children"]][[j]] <- ggplot2::zeroGrob()
         }
       }
-      temp <- tempfile(fileext = "png")
+      temp <- withr::local_tempfile(fileext = ".png")
       ragg::agg_png(
         temp,
         width = width[i],
@@ -669,12 +669,11 @@ panel_fix_overall <- function(
         res = dpi,
         units = units
       )
-      grid::grid.draw(g)
-      grDevices::dev.off()
+      device <- grDevices::dev.cur()
+      tryCatch(grid::grid.draw(g), finally = grDevices::dev.off(device))
       g_ras <- grid::rasterGrob(
         png::readPNG(temp, native = TRUE)
       )
-      unlink(temp)
       g <- grid::addGrob(g_new, g_ras)
       g$vp <- vp
       g$childrenOrder <- c(g_ras$name, children_order)

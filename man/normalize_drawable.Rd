@@ -16,7 +16,6 @@ A grid grob object. If the input is not drawable, returns a null grob.
 Normalize drawable objects to grobs
 }
 \examples{
-library(ggplot2)
 p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
   ggplot2::geom_point()
 g <- normalize_drawable(p)

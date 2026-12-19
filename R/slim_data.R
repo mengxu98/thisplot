@@ -14,12 +14,11 @@
 #' @export
 #'
 #' @examples
-#' library(ggplot2)
-#' p <- ggplot(
+#' p <- ggplot2::ggplot(
 #'   data = mtcars,
-#'   aes(x = mpg, y = wt, colour = cyl)
+#'   ggplot2::aes(x = mpg, y = wt, colour = cyl)
 #' ) +
-#'   geom_point()
+#'   ggplot2::geom_point()
 #' object.size(p)
 #' colnames(p$data)
 #'
@@ -30,10 +29,10 @@ slim_data <- function(p) {
   UseMethod(generic = "slim_data", object = p)
 }
 
-#' @export
+#' @md
 #' @rdname slim_data
 #' @method slim_data ggplot
-#' @md
+#' @export
 slim_data.ggplot <- function(p) {
   vars <- get_vars(p)
   if (length(vars) > 0) {
@@ -48,10 +47,10 @@ slim_data.ggplot <- function(p) {
   return(p)
 }
 
-#' @export
+#' @md
 #' @rdname slim_data
 #' @method slim_data patchwork
-#' @md
+#' @export
 slim_data.patchwork <- function(p) {
   for (i in seq_along(p$patches$plots)) {
     p$patches$plots[[i]] <- slim_data(p$patches$plots[[i]])
@@ -60,9 +59,9 @@ slim_data.patchwork <- function(p) {
   return(p)
 }
 
-#' @export
-#' @method slim_data default
 #' @md
+#' @method slim_data default
+#' @export
 slim_data.default <- function(p) {
   return(p)
 }

@@ -11,7 +11,7 @@ style_patchwork(
   tag_suffix = "",
   tag_size = 10,
   tag_face = "bold",
-  tag_color = "#162739",
+  tag_color = "#142334",
   base_family = "",
   collect_guides = TRUE,
   legend_position = c("bottom", "right", "top", "left", "none", "keep"),
@@ -41,7 +41,7 @@ Default is \code{"a"} for lowercase bold tags (\code{a}, \code{b}, \code{c}, ...
 
 \item{tag_face}{Font face of panel tags. Default is \code{"bold"}.}
 
-\item{tag_color}{Colour of panel tags. Default is \code{"#162739"} (matching
+\item{tag_color}{Colour of panel tags. Default is \code{"#142334"} (matching
 \code{\link[=theme_capped]{theme_capped()}}).}
 
 \item{base_family}{Font family for panel tags and patchwork annotation text.
@@ -77,8 +77,7 @@ figure), \code{"double"} (7.1 x 5.2 in), or \code{"single"} (3.5 x 3.2 in).}
 \item{units}{Units for \code{width}, \code{height}, or \code{preset}: \code{"in"} (default),
 \code{"mm"}, or \code{"cm"}.}
 
-\item{...}{Additional theme elements passed to \code{\link[patchwork:plot_annotation]{patchwork::plot_annotation()}}
-\code{theme}.}
+\item{...}{Additional parameters to other functions.}
 }
 \value{
 A styled \code{patchwork} object. When \code{preset}, \code{width}, or \code{height} is
@@ -93,18 +92,20 @@ bottom legends, uniform subplot margins, and suppression of redundant global
 suptitles. Optionally attaches a standard journal canvas size (\code{attr(x, "size")})
 that \code{\link[=save_figure]{save_figure()}} picks up automatically.
 }
+\details{
+Named theme elements in \code{...} are passed to \code{\link[ggplot2:theme]{ggplot2::theme()}}.
+The resulting theme styles the annotations in \code{\link[patchwork:plot_annotation]{patchwork::plot_annotation()}}.
+}
 \examples{
-library(ggplot2)
-library(patchwork)
 
-p1 <- ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
-  geom_point(size = 2) +
+p1 <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) +
+  ggplot2::geom_point(size = 2) +
   theme_capped()
-p2 <- ggplot(mtcars, aes(factor(cyl), mpg, fill = factor(cyl))) +
-  geom_boxplot(width = 0.5, alpha = 0.7) +
+p2 <- ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl), mpg, fill = factor(cyl))) +
+  ggplot2::geom_boxplot(width = 0.5, alpha = 0.7) +
   theme_capped(discrete_axis = "none", grid = "y")
 
-fig <- style_patchwork(p1 | p2, preset = "overview")
+fig <- style_patchwork(patchwork::wrap_plots(p1, p2, nrow = 1), preset = "overview")
 fig
 attr(fig, "size")
 }

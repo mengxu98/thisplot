@@ -143,18 +143,7 @@ plot_dim_data <- function(
   theme_args = list(),
   seed = 11
 ) {
-  rng <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
-  on.exit(
-    {
-      if (!is.null(rng)) {
-        assign(".Random.seed", rng, envir = .GlobalEnv)
-      } else if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
-        rm(".Random.seed", envir = .GlobalEnv)
-      }
-    },
-    add = TRUE
-  )
-  set.seed(seed)
+  withr::local_seed(seed)
   mark_type <- match.arg(mark_type)
 
   data <- as.data.frame(data)
@@ -314,7 +303,7 @@ plot_dim_data <- function(
         )
       )
     } else {
-      check_r("ggforce", strict = TRUE, verbose = FALSE)
+      check_r("ggforce", install = FALSE, strict = TRUE, verbose = FALSE)
       if (package_version(getNamespaceVersion("ggforce")) < "0.5.0") {
         log_message(
           "Group marks require {.pkg ggforce} >= 0.5.0; update {.pkg ggforce} and restart R",

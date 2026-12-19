@@ -27,7 +27,7 @@ heatmap_fixsize <- function(
   ht_list,
   legend_list
 ) {
-  check_r("ComplexHeatmap", strict = TRUE, verbose = FALSE)
+  check_r("ComplexHeatmap", install = FALSE, strict = TRUE, verbose = FALSE)
 
   unit_value_or_zero <- function(u, units, type = c("width", "height")) {
     type <- match.arg(type)
@@ -171,7 +171,7 @@ heatmap_rendersize <- function(
   legend_list,
   flip
 ) {
-  check_r("ComplexHeatmap", strict = TRUE, verbose = FALSE)
+  check_r("ComplexHeatmap", install = FALSE, strict = TRUE, verbose = FALSE)
 
   legend_list <- legend_list[!vapply(legend_list, is.null, logical(1))]
 
@@ -329,15 +329,15 @@ heatmap_rendersize <- function(
 
 #' @title Cluster within group
 #'
+#' @md
 #' @param mat A matrix of data
 #' @param factor A factor
 #'
 #' @return A dendrogram with ordered leaves
 #'
 #' @export
-#' @md
 cluster_within_group2 <- function(mat, factor) {
-  check_r(c("ComplexHeatmap", "dendextend", "proxyC"), strict = TRUE, verbose = FALSE)
+  check_r(c("ComplexHeatmap", "dendextend", "proxyC"), install = FALSE, strict = TRUE, verbose = FALSE)
   proxyc_dist <- thisutils::get_namespace_fun("proxyC", "dist")
   set_order_dendrogram <- thisutils::get_namespace_fun("dendextend", "order.dendrogram<-")
   merge_dendrogram <- thisutils::get_namespace_fun("ComplexHeatmap", "merge_dendrogram")
@@ -410,14 +410,13 @@ cluster_within_group2 <- function(mat, factor) {
 
 #' @title Normalize drawable objects to grobs
 #'
+#' @md
 #' @param obj A drawable object, such as a ggplot, patchwork, or grid grob.
 #'
 #' @return A grid grob object. If the input is not drawable, returns a null grob.
 #' @export
 #'
-#' @md
 #' @examples
-#' library(ggplot2)
 #' p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
 #'   ggplot2::geom_point()
 #' g <- normalize_drawable(p)
@@ -606,7 +605,7 @@ build_heatmap_annotation <- function(
   border = NULL,
   params = NULL
 ) {
-  check_r("ComplexHeatmap", strict = TRUE, verbose = FALSE)
+  check_r("ComplexHeatmap", install = FALSE, strict = TRUE, verbose = FALSE)
 
   anno_args <- c(
     annotations,

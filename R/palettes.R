@@ -361,13 +361,13 @@ show_palettes <- function(
 
 #' @title Get Chinese color palettes
 #'
+#' @md
 #' @param prefix The prefix of the palette names.
 #' Default is `"Chinese_"`.
 #'
 #' @return A list of Chinese color palettes.
 #' @export
 #'
-#' @md
 #' @examples
 #' show_palettes(chinese_palettes())
 chinese_palettes <- function(

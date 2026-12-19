@@ -113,10 +113,12 @@ normalize_svg_map <- function(color_map) {
   if (!is.character(color_map) || !length(color_map) ||
       is.null(names(color_map)) ||
       !all(grepl("^#([a-fA-F0-9]{3}|[a-fA-F0-9]{6})$", c(names(color_map), color_map)))) {
-    stop("color_map must be a named character vector of #RGB or #RRGGBB colours.")
+    log_message("{.arg color_map} must be a named character vector of #RGB or #RRGGBB colours", message_type = "error")
   }
   keys <- svg_hex(names(color_map))
-  if (anyDuplicated(keys)) stop("color_map contains duplicate source colours.")
+  if (anyDuplicated(keys)) {
+    log_message("{.arg color_map} contains duplicate source colours", message_type = "error")
+  }
   stats::setNames(svg_hex(color_map), keys)
 }
 
@@ -340,7 +342,7 @@ invert_svg_raster <- function(svg) {
 }
 
 invert_png_payload <- function(payload) {
-  check_r("png", strict = TRUE, verbose = FALSE)
+  check_r("png", install = FALSE, strict = TRUE, verbose = FALSE)
 
   image <- png::readPNG(base64_decode(payload))
   base64_encode(png::writePNG(invert_pixels(image)))
