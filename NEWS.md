@@ -1,12 +1,10 @@
-# thisplot (development version)
+# thisplot 0.4.7
 
 * **feat**:
-  * Add `theme_capped()` for publication plots with slate tokens, automatic
-    `pretty()` range-enclosing breaks, and scale-aware capped continuous axes
-    (keeping discrete axes full-length or optionally hidden), `style_patchwork()`
-    for multi-panel layout defaults (bold lowercase tags, compact shared legends,
-    and journal size presets), and `save_figure()` for one-step 300 DPI PNG and
-    Cairo-embedded vector PDF export.
+  * Add `theme_capped()` for capped axes, `style_patchwork()` for multi-panel
+    layouts and `save_figure()` for PNG and vector PDF export.
+  * Support custom colour mappings in `invert_svg(color_map = ...)` while
+    retaining automatic inversion by default.
   * Add `annotation_raster_background()` for white-blended images in data
     coordinates and `geom_round_rect()` for rounded rectangles.
   * Add `scatter_layers()`, `plot_scatter3d()`, and `streamline_layers()` for
@@ -35,15 +33,12 @@
   * Move `...` to the end of function signatures. Use `palettes = NULL` for
     unrestricted `get_colors()` searches and `value = NULL` for unweighted
     `make_long()` selections.
-  * Import `dplyr` and declare the GitHub source for `thisutils` (>= 0.5.4).
-    Install optional dependencies on first use and give an install hint on failure.
 
 # thisplot 0.4.6
 
 * **compatibility**:
-  * Require ggplot2 >= 4.0.0 and thisutils >= 0.5.0. Optional dependencies
-    are checked without installation during plotting. Only hull marks require
-    concaveman.
+  * Plotting no longer installs missing packages automatically. Only hull marks
+    require `concaveman`.
 
 * **feat**:
   * Add `NetworkPlot()` for styled node and edge plots with igraph layouts
@@ -79,156 +74,79 @@
     display widths, including Chinese text.
   * Apply distinct palette colors consistently when printing colored tables.
 
-* **docs**:
-  * Streamline documentation for optional `ComplexHeatmap` helpers.
-
 # thisplot 0.4.4
 
-* **fix**:
-  * Restore `ComplexHeatmap` as an optional dependency so `thisplot` can be
-    installed from repositories that do not package Bioconductor dependencies.
-  * Check for `ComplexHeatmap` when heatmap-specific helpers are used and run
-    their examples only when the optional package is available.
+* **fix**: Allow plots without `ComplexHeatmap` unless a heatmap helper needs it.
 
 # thisplot 0.4.3
 
-* **feat**:
-  * Add `major_grid()` for reusable major-grid control.
-  * Let block heatmap annotations control border colour and line width.
-
-* **fix**:
-  * Declare `ComplexHeatmap` as an imported dependency so heatmap examples run on clean check systems.
+* **feat**: Add `major_grid()` and allow custom border colours and line widths for block
+  heatmap annotations.
 
 # thisplot 0.4.1
 
-* **feat**:
-  * `StatPlot()`: Added direct x-axis label rotation control via `x_text_angle`.
-  * `StatPlot()`: Major panel grid settings now consistently control percent trend plots.
-
-* **docs**:
-  * Documented `x_text_angle` validation and updated release metadata.
+* **feat**: Set x-axis label rotation with `StatPlot(x_text_angle = ...)`.
+* **fix**: Apply major grid settings to percentage trend plots.
 
 # thisplot 0.3.9
 
-* **feat**:
-  * Add `DimDataPlot()` for supplied 2D coordinates, with grouping, splitting,
-    and optional labels and group marks.
-  * `StatPlot()`: Added configurable major panel grid lines via `grid_major`, `grid_major_colour`, `grid_major_linetype`, and `grid_major_linewidth`.
-  * `StatPlot()`: Added optional `venn_engine = "venny"` support for more flexible 2-4 set Venn diagrams while keeping `ggVennDiagram` as the default.
-
-* **docs**:
-  * Document `DimDataPlot()` and the new `StatPlot()` options, with examples
-    for `DimDataPlot()` and the `venny` backend.
+* **feat**: Plot supplied coordinates with `DimDataPlot()`, including groups, split
+  panels and labels.
+* **feat**: Customize major grid lines in `StatPlot()` and select `venn_engine =
+  "venny"` for two to four sets. The default remains `ggVennDiagram`.
 
 # thisplot 0.3.8
 
-* **feat**:
-  * Add migration helpers:
-    * `to_percent()`: convert values to percentages after unit-sum normalization.
-    * `annotate_quadrants()`: add quadrant guide lines and percentage labels to scatter plots.
-    * `clip_symmetric_range()`: clip values to symmetric lower and upper limits.
-    * `jitter_highlighted_points()`: deterministically jitter highlighted points for stable plotting output.
-  * Add adaptive HTML label layouts through `visual_colors(label_mode = ...)`.
-    `ChineseColors$visual_colors()` uses `name_type` to select the layout.
-  * Use `color_sets$Chinese` as the default in `get_chinese_palettes()`, with a
-    fallback for incomplete metadata.
-
-* **docs**:
-  * Document the migration helpers and adaptive label layouts. Add examples
-    for the helpers and the default Chinese palette.
-
-* **data**:
-  * Refresh Chinese colour palette metadata, ordering, and defaults.
+* **feat**: Add `to_percent()`, `annotate_quadrants()`, `clip_symmetric_range()` and
+  `jitter_highlighted_points()` for plot preparation and annotation.
+* **feat**: Support adaptive HTML labels in `visual_colors()` and default to
+  `color_sets$Chinese` in `get_chinese_palettes()`.
 
 # thisplot 0.3.7
 
-* **feat**:
-  * `GraphPlot()`: New function for graph visualization with node/edge layers, optional transition arrows, highlighting, labels, palettes, and theme customization.
-  * `compute_velocity_on_grid()`: New function to compute smoothed velocity vectors on an embedding grid, with optional adjustment for stream-style visualization.
-  * `palette_colors()`: Changed the default `palette` from `"Paired"` to `"Chinese"`.
-
-* **docs**:
-  * Heatmap helpers:
-    * Refined documentation for `annotation_block_fill_graphics()` and `build_heatmap_annotation()`.
-
-* **deps**:
-  * Added `ggnewscale` and `reshape2` to `Imports`.
+* **feat**: Add `GraphPlot()` for networks with optional transition arrows and
+  `compute_velocity_on_grid()` for smoothed velocity fields.
+* **compatibility**: Change the default palette in `palette_colors()` from `"Paired"` to
+  `"Chinese"`.
 
 # thisplot 0.3.6
 
-* **feat**:
-  * `StatPlot()`: Optimized venn plot rendering by using `coord_fixed(ratio = 1, clip = "off")`.
-  * Heatmap functions:
-    * `annotation_block_fill_graphics()`
-    * `annotation_block_graphics()`
-    * `annotation_graphics()`
-    * `build_heatmap_annotation()`
-    * `cluster_within_group2()`
-    * `heatmap_fixsize()`
-    * `heatmap_rendersize()`
-    * `normalize_drawable()`
+* **feat**: Add helpers for heatmap annotations, within-group clustering, sizing and
+  rendering.
+* **fix**: Preserve aspect ratios and avoid clipping Venn diagrams in `StatPlot()`.
 
 # thisplot 0.3.5
 
-* **feat**:
-  * Sankey
-    * `make_long()`: Converts a wide data frame to long format for `geom_sankey` / `geom_alluvial`, with optional `value` column for weights.
-    * `geom_sankey()`: Sankey diagram layer (nodes and flows).
-    * `geom_sankey_label()`, `geom_sankey_text()`: Sankey node label layers.
-    * `geom_alluvial()`: Alluvial diagram layer.
-    * `geom_alluvial_label()`, `geom_alluvial_text()`: Alluvial label layers.
-    * `geom_sankey_bump()`: Sankey bump diagram layer.
-    * `theme_sankey()`, `theme_alluvial()`, `theme_sankey_bump()`: Themes for sankey/alluvial plots.
+* **feat**: Add `make_long()`, Sankey and alluvial layers, labels and themes, including
+  `geom_sankey_bump()`.
 
 # thisplot 0.3.4
 
-* **feat**:
-  * Add `StatPlot()` for statistical plots including bars, trends, Sankey
-    diagrams, Venn diagrams, and UpSet plots, with grouping and splitting.
-
-* **docs**:
-  * Document `StatPlot()` arguments and use generic data in examples.
+* **feat**: Add `StatPlot()` for grouped and split bar, trend, Sankey, Venn and UpSet
+  plots.
 
 # thisplot 0.3.2
 
-* **docs**:
-  * `README`: Converted from static Markdown to R Markdown (`README.Rmd`) for dynamic content generation. Code examples now execute and display actual output instead of static images.
+* **docs**: Add executable examples to the README.
 
 # thisplot 0.3.1
 
-* **feat**:
-  * Add `check_ci_env()` to detect browsable HTML contexts, including pkgdown
-    and knitr builds.
-  * Add `head()` support for `colors` objects, showing six rows by default.
-  * Add `browsable` to `visual_colors()` and `ChineseColors$visual_colors()`.
-    The default (`NULL`) detects when to display HTML and avoids opening a
-    browser during CRAN checks.
-  * Infer RGB values from hex codes in `get_colors()` for palette entries
-    outside the main dataset.
+* **feat**: Add `check_ci_env()`, `head()` for colour objects and a `browsable` option
+  for colour previews.
+* **fix**: Infer missing RGB values from hex codes in `get_colors()`.
 
 # thisplot 0.3.0
 
-* **feat**:
-  * `get_colors()`: New function to search for colors in the Chinese colors dataset and all available palettes. Supports searching by palette names, color names (pinyin or Chinese), numbers, or hex codes. Automatically reports which palette(s) contain the found colors.
-  * `print.colors()`: New print method for colors objects to display color information with ANSI color support in terminal.
-  * Updated Chinese color system with improved functionality.
+* **feat**: Search across palettes with `get_colors()` and print colour objects with
+  ANSI colours.
 
 # thisplot 0.2.0
 
-* **feat**:
-  * Add `ChineseColors()` to look up traditional Chinese colours by Chinese
-    name, pinyin, number, or hex code and create palettes and segmented colour maps.
-  * Add `visual_colors()` for HTML swatches with optional names, RGB values,
-    or hex codes.
-  * Add `get_chinese_palettes()` for palettes by colour category, including
-    continuous variants.
-
-* **data**:
-  * Add `chinese_colors`, a dataset of 1,058 traditional Chinese colours.
-
-* **docs**:
-  * Document the traditional Chinese colour tools.
+* **feat**: Add the `chinese_colors` dataset of 1,058 colours. Look up colours by name,
+  pinyin, number or hex code with `ChineseColors()`.
+* **feat**: Preview HTML swatches with `visual_colors()` and build categorical or
+  continuous palettes with `get_chinese_palettes()`.
 
 # thisplot 0.1.0
 
-* initial version
+* **feat**: Initial release.
