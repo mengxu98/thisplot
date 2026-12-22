@@ -39,10 +39,11 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="thisplot-development-version">thisplot (development version)<a class="anchor" aria-label="anchor" href="#thisplot-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.4.7" id="thisplot-047">thisplot 0.4.7<a class="anchor" aria-label="anchor" href="#thisplot-047"></a></h2><p class="text-muted">CRAN release: 2026-12-20</p>
 <ul><li>
 <strong>feat</strong>:
-<ul><li>Add <code><a href="../reference/theme_capped.html">theme_capped()</a></code> for publication plots with slate tokens, automatic <code><a href="https://rdrr.io/r/base/pretty.html" class="external-link">pretty()</a></code> range-enclosing breaks, and scale-aware capped continuous axes (keeping discrete axes full-length or optionally hidden), <code><a href="../reference/style_patchwork.html">style_patchwork()</a></code> for multi-panel layout defaults (bold lowercase tags, compact shared legends, and journal size presets), and <code><a href="../reference/save_figure.html">save_figure()</a></code> for one-step 300 DPI PNG and Cairo-embedded vector PDF export.</li>
+<ul><li>Add <code><a href="../reference/theme_capped.html">theme_capped()</a></code> for capped axes, <code><a href="../reference/style_patchwork.html">style_patchwork()</a></code> for multi-panel layouts and <code><a href="../reference/save_figure.html">save_figure()</a></code> for PNG and vector PDF export.</li>
+<li>Support custom colour mappings in <code>invert_svg(color_map = ...)</code> while retaining automatic inversion by default.</li>
 <li>Add <code><a href="../reference/annotation_raster_background.html">annotation_raster_background()</a></code> for white-blended images in data coordinates and <code><a href="../reference/geom_round_rect.html">geom_round_rect()</a></code> for rounded rectangles.</li>
 <li>Add <code><a href="../reference/scatter_layers.html">scatter_layers()</a></code>, <code><a href="../reference/plot_scatter3d.html">plot_scatter3d()</a></code>, and <code><a href="../reference/streamline_layers.html">streamline_layers()</a></code> for reusable scatter layers, interactive 3D scatter plots, and streamlines.</li>
 <li>Add <code><a href="../reference/contrast_text.html">contrast_text()</a></code> for black or white text over transparent fills.</li>
@@ -58,14 +59,13 @@
 <ul><li>Rename <code>get_chinese_palettes()</code> to <code><a href="../reference/chinese_palettes.html">chinese_palettes()</a></code>.</li>
 <li>Standardize exported function names to <code>snake_case</code>: <code>DimDataPlot()</code> -&gt; <code><a href="../reference/plot_dim_data.html">plot_dim_data()</a></code>, <code>GraphPlot()</code> -&gt; <code><a href="../reference/plot_graph.html">plot_graph()</a></code>, <code>NetworkPlot()</code> -&gt; <code><a href="../reference/plot_network.html">plot_network()</a></code>, <code>StatPlot()</code> -&gt; <code><a href="../reference/plot_stat.html">plot_stat()</a></code>, <code>Blend2Color()</code> -&gt; <code><a href="../reference/blend_two_colors.html">blend_two_colors()</a></code>, <code>BlendRGBList()</code> -&gt; <code><a href="../reference/blend_rgb_list.html">blend_rgb_list()</a></code>, <code>RGBA2RGB()</code> -&gt; <code><a href="../reference/rgba_to_rgb.html">rgba_to_rgb()</a></code>, <code>adjcolors()</code> -&gt; <code><a href="../reference/adjust_colors.html">adjust_colors()</a></code>, <code>blendcolors()</code> -&gt; <code><a href="../reference/blend_colors.html">blend_colors()</a></code>, <code>adjustlayout()</code> -&gt; <code><a href="../reference/adjust_layout.html">adjust_layout()</a></code>, <code>extractgrobs()</code> -&gt; <code><a href="../reference/extract_grobs.html">extract_grobs()</a></code>, and <code>segements_df()</code> -&gt; <code><a href="../reference/segments_df.html">segments_df()</a></code>.</li>
 <li>Move <code>...</code> to the end of function signatures. Use <code>palettes = NULL</code> for unrestricted <code><a href="../reference/get_colors.html">get_colors()</a></code> searches and <code>value = NULL</code> for unweighted <code><a href="../reference/make_long.html">make_long()</a></code> selections.</li>
-<li>Import <code>dplyr</code> and declare the GitHub source for <code>thisutils</code> (&gt;= 0.5.4). Install optional dependencies on first use and give an install hint on failure.</li>
 </ul></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.6" id="thisplot-046">thisplot 0.4.6<a class="anchor" aria-label="anchor" href="#thisplot-046"></a></h2><p class="text-muted">CRAN release: 2026-10-28</p>
 <ul><li>
 <strong>compatibility</strong>:
-<ul><li>Require ggplot2 &gt;= 4.0.0 and thisutils &gt;= 0.5.0. Optional dependencies are checked without installation during plotting. Only hull marks require concaveman.</li>
+<ul><li>Plotting no longer installs missing packages automatically. Only hull marks require <code>concaveman</code>.</li>
 </ul></li>
 <li>
 <strong>feat</strong>:
@@ -87,208 +87,90 @@
 <li>Align <code><a href="../reference/get_colors.html">get_colors()</a></code> and colored-table columns using ANSI-aware terminal display widths, including Chinese text.</li>
 <li>Apply distinct palette colors consistently when printing colored tables.</li>
 </ul></li>
-<li>
-<strong>docs</strong>:
-<ul><li>Streamline documentation for optional <code>ComplexHeatmap</code> helpers.</li>
-</ul></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.4" id="thisplot-044">thisplot 0.4.4<a class="anchor" aria-label="anchor" href="#thisplot-044"></a></h2>
 <ul><li>
-<strong>fix</strong>:
-<ul><li>Restore <code>ComplexHeatmap</code> as an optional dependency so <code>thisplot</code> can be installed from repositories that do not package Bioconductor dependencies.</li>
-<li>Check for <code>ComplexHeatmap</code> when heatmap-specific helpers are used and run their examples only when the optional package is available.</li>
-</ul></li>
+<strong>fix</strong>: Allow plots without <code>ComplexHeatmap</code> unless a heatmap helper needs it.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.3" id="thisplot-043">thisplot 0.4.3<a class="anchor" aria-label="anchor" href="#thisplot-043"></a></h2><p class="text-muted">CRAN release: 2026-08-01</p>
 <ul><li>
-<strong>feat</strong>:
-<ul><li>Add <code><a href="../reference/major_grid.html">major_grid()</a></code> for reusable major-grid control.</li>
-<li>Let block heatmap annotations control border colour and line width.</li>
-</ul></li>
-<li>
-<strong>fix</strong>:
-<ul><li>Declare <code>ComplexHeatmap</code> as an imported dependency so heatmap examples run on clean check systems.</li>
-</ul></li>
+<strong>feat</strong>: Add <code><a href="../reference/major_grid.html">major_grid()</a></code> and allow custom border colours and line widths for block heatmap annotations.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.1" id="thisplot-041">thisplot 0.4.1<a class="anchor" aria-label="anchor" href="#thisplot-041"></a></h2>
 <ul><li>
-<strong>feat</strong>:
-<ul><li>
-<code>StatPlot()</code>: Added direct x-axis label rotation control via <code>x_text_angle</code>.</li>
+<strong>feat</strong>: Set x-axis label rotation with <code>StatPlot(x_text_angle = ...)</code>.</li>
 <li>
-<code>StatPlot()</code>: Major panel grid settings now consistently control percent trend plots.</li>
-</ul></li>
-<li>
-<strong>docs</strong>:
-<ul><li>Documented <code>x_text_angle</code> validation and updated release metadata.</li>
-</ul></li>
+<strong>fix</strong>: Apply major grid settings to percentage trend plots.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.9" id="thisplot-039">thisplot 0.3.9<a class="anchor" aria-label="anchor" href="#thisplot-039"></a></h2>
 <ul><li>
-<strong>feat</strong>:
-<ul><li>Add <code>DimDataPlot()</code> for supplied 2D coordinates, with grouping, splitting, and optional labels and group marks.</li>
+<strong>feat</strong>: Plot supplied coordinates with <code>DimDataPlot()</code>, including groups, split panels and labels.</li>
 <li>
-<code>StatPlot()</code>: Added configurable major panel grid lines via <code>grid_major</code>, <code>grid_major_colour</code>, <code>grid_major_linetype</code>, and <code>grid_major_linewidth</code>.</li>
-<li>
-<code>StatPlot()</code>: Added optional <code>venn_engine = "venny"</code> support for more flexible 2-4 set Venn diagrams while keeping <code>ggVennDiagram</code> as the default.</li>
-</ul></li>
-<li>
-<strong>docs</strong>:
-<ul><li>Document <code>DimDataPlot()</code> and the new <code>StatPlot()</code> options, with examples for <code>DimDataPlot()</code> and the <code>venny</code> backend.</li>
-</ul></li>
+<strong>feat</strong>: Customize major grid lines in <code>StatPlot()</code> and select <code>venn_engine = "venny"</code> for two to four sets. The default remains <code>ggVennDiagram</code>.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.8" id="thisplot-038">thisplot 0.3.8<a class="anchor" aria-label="anchor" href="#thisplot-038"></a></h2><p class="text-muted">CRAN release: 2026-04-24</p>
 <ul><li>
-<strong>feat</strong>:
-<ul><li>Add migration helpers:
-<ul><li>
-<code><a href="../reference/to_percent.html">to_percent()</a></code>: convert values to percentages after unit-sum normalization.</li>
+<strong>feat</strong>: Add <code><a href="../reference/to_percent.html">to_percent()</a></code>, <code><a href="../reference/annotate_quadrants.html">annotate_quadrants()</a></code>, <code><a href="../reference/clip_symmetric_range.html">clip_symmetric_range()</a></code> and <code><a href="../reference/jitter_highlighted_points.html">jitter_highlighted_points()</a></code> for plot preparation and annotation.</li>
 <li>
-<code><a href="../reference/annotate_quadrants.html">annotate_quadrants()</a></code>: add quadrant guide lines and percentage labels to scatter plots.</li>
-<li>
-<code><a href="../reference/clip_symmetric_range.html">clip_symmetric_range()</a></code>: clip values to symmetric lower and upper limits.</li>
-<li>
-<code><a href="../reference/jitter_highlighted_points.html">jitter_highlighted_points()</a></code>: deterministically jitter highlighted points for stable plotting output.</li>
-</ul></li>
-<li>Add adaptive HTML label layouts through <code>visual_colors(label_mode = ...)</code>. <code>ChineseColors$visual_colors()</code> uses <code>name_type</code> to select the layout.</li>
-<li>Use <code>color_sets$Chinese</code> as the default in <code>get_chinese_palettes()</code>, with a fallback for incomplete metadata.</li>
-</ul></li>
-<li>
-<strong>docs</strong>:
-<ul><li>Document the migration helpers and adaptive label layouts. Add examples for the helpers and the default Chinese palette.</li>
-</ul></li>
-<li>
-<strong>data</strong>:
-<ul><li>Refresh Chinese colour palette metadata, ordering, and defaults.</li>
-</ul></li>
+<strong>feat</strong>: Support adaptive HTML labels in <code><a href="../reference/visual_colors.html">visual_colors()</a></code> and default to <code>color_sets$Chinese</code> in <code>get_chinese_palettes()</code>.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.7" id="thisplot-037">thisplot 0.3.7<a class="anchor" aria-label="anchor" href="#thisplot-037"></a></h2><p class="text-muted">CRAN release: 2026-04-02</p>
 <ul><li>
-<strong>feat</strong>:
-<ul><li>
-<code>GraphPlot()</code>: New function for graph visualization with node/edge layers, optional transition arrows, highlighting, labels, palettes, and theme customization.</li>
+<strong>feat</strong>: Add <code>GraphPlot()</code> for networks with optional transition arrows and <code><a href="../reference/compute_velocity_on_grid.html">compute_velocity_on_grid()</a></code> for smoothed velocity fields.</li>
 <li>
-<code><a href="../reference/compute_velocity_on_grid.html">compute_velocity_on_grid()</a></code>: New function to compute smoothed velocity vectors on an embedding grid, with optional adjustment for stream-style visualization.</li>
-<li>
-<code><a href="../reference/palette_colors.html">palette_colors()</a></code>: Changed the default <code>palette</code> from <code>"Paired"</code> to <code>"Chinese"</code>.</li>
-</ul></li>
-<li>
-<strong>docs</strong>:
-<ul><li>Heatmap helpers:
-<ul><li>Refined documentation for <code><a href="../reference/annotation_block_fill_graphics.html">annotation_block_fill_graphics()</a></code> and <code><a href="../reference/build_heatmap_annotation.html">build_heatmap_annotation()</a></code>.</li>
-</ul></li>
-</ul></li>
-<li>
-<strong>deps</strong>:
-<ul><li>Added <code>ggnewscale</code> and <code>reshape2</code> to <code>Imports</code>.</li>
-</ul></li>
+<strong>compatibility</strong>: Change the default palette in <code><a href="../reference/palette_colors.html">palette_colors()</a></code> from <code>"Paired"</code> to <code>"Chinese"</code>.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.6" id="thisplot-036">thisplot 0.3.6<a class="anchor" aria-label="anchor" href="#thisplot-036"></a></h2><p class="text-muted">CRAN release: 2026-03-07</p>
 <ul><li>
-<strong>feat</strong>:
-<ul><li>
-<code>StatPlot()</code>: Optimized venn plot rendering by using <code>coord_fixed(ratio = 1, clip = "off")</code>.</li>
-<li>Heatmap functions:
-<ul><li><code><a href="../reference/annotation_block_fill_graphics.html">annotation_block_fill_graphics()</a></code></li>
-<li><code><a href="../reference/annotation_block_graphics.html">annotation_block_graphics()</a></code></li>
-<li><code><a href="../reference/annotation_graphics.html">annotation_graphics()</a></code></li>
-<li><code><a href="../reference/build_heatmap_annotation.html">build_heatmap_annotation()</a></code></li>
-<li><code><a href="../reference/cluster_within_group2.html">cluster_within_group2()</a></code></li>
-<li><code><a href="../reference/heatmap_fixsize.html">heatmap_fixsize()</a></code></li>
-<li><code><a href="../reference/heatmap_rendersize.html">heatmap_rendersize()</a></code></li>
-<li><code><a href="../reference/normalize_drawable.html">normalize_drawable()</a></code></li>
-</ul></li>
-</ul></li>
+<strong>feat</strong>: Add helpers for heatmap annotations, within-group clustering, sizing and rendering.</li>
+<li>
+<strong>fix</strong>: Preserve aspect ratios and avoid clipping Venn diagrams in <code>StatPlot()</code>.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.5" id="thisplot-035">thisplot 0.3.5<a class="anchor" aria-label="anchor" href="#thisplot-035"></a></h2><p class="text-muted">CRAN release: 2026-02-23</p>
 <ul><li>
-<strong>feat</strong>:
-<ul><li>Sankey
-<ul><li>
-<code><a href="../reference/make_long.html">make_long()</a></code>: Converts a wide data frame to long format for <code>geom_sankey</code> / <code>geom_alluvial</code>, with optional <code>value</code> column for weights.</li>
-<li>
-<code><a href="../reference/geom_sankey.html">geom_sankey()</a></code>: Sankey diagram layer (nodes and flows).</li>
-<li>
-<code><a href="../reference/geom_sankey_label.html">geom_sankey_label()</a></code>, <code><a href="../reference/geom_sankey_label.html">geom_sankey_text()</a></code>: Sankey node label layers.</li>
-<li>
-<code><a href="../reference/geom_alluvial.html">geom_alluvial()</a></code>: Alluvial diagram layer.</li>
-<li>
-<code><a href="../reference/geom_alluvial_label.html">geom_alluvial_label()</a></code>, <code><a href="../reference/geom_alluvial_label.html">geom_alluvial_text()</a></code>: Alluvial label layers.</li>
-<li>
-<code><a href="../reference/geom_sankey_bump.html">geom_sankey_bump()</a></code>: Sankey bump diagram layer.</li>
-<li>
-<code><a href="../reference/theme_sankey.html">theme_sankey()</a></code>, <code><a href="../reference/theme_sankey.html">theme_alluvial()</a></code>, <code><a href="../reference/theme_sankey.html">theme_sankey_bump()</a></code>: Themes for sankey/alluvial plots.</li>
-</ul></li>
-</ul></li>
+<strong>feat</strong>: Add <code><a href="../reference/make_long.html">make_long()</a></code>, Sankey and alluvial layers, labels and themes, including <code><a href="../reference/geom_sankey_bump.html">geom_sankey_bump()</a></code>.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.4" id="thisplot-034">thisplot 0.3.4<a class="anchor" aria-label="anchor" href="#thisplot-034"></a></h2>
 <ul><li>
-<strong>feat</strong>:
-<ul><li>Add <code>StatPlot()</code> for statistical plots including bars, trends, Sankey diagrams, Venn diagrams, and UpSet plots, with grouping and splitting.</li>
-</ul></li>
-<li>
-<strong>docs</strong>:
-<ul><li>Document <code>StatPlot()</code> arguments and use generic data in examples.</li>
-</ul></li>
+<strong>feat</strong>: Add <code>StatPlot()</code> for grouped and split bar, trend, Sankey, Venn and UpSet plots.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.2" id="thisplot-032">thisplot 0.3.2<a class="anchor" aria-label="anchor" href="#thisplot-032"></a></h2><p class="text-muted">CRAN release: 2026-01-11</p>
 <ul><li>
-<strong>docs</strong>:
-<ul><li>
-<code>README</code>: Converted from static Markdown to R Markdown (<code>README.Rmd</code>) for dynamic content generation. Code examples now execute and display actual output instead of static images.</li>
-</ul></li>
+<strong>docs</strong>: Add executable examples to the README.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.1" id="thisplot-031">thisplot 0.3.1<a class="anchor" aria-label="anchor" href="#thisplot-031"></a></h2><p class="text-muted">CRAN release: 2025-12-17</p>
 <ul><li>
-<strong>feat</strong>:
-<ul><li>Add <code>check_ci_env()</code> to detect browsable HTML contexts, including pkgdown and knitr builds.</li>
-<li>Add <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">head()</a></code> support for <code>colors</code> objects, showing six rows by default.</li>
-<li>Add <code>browsable</code> to <code><a href="../reference/visual_colors.html">visual_colors()</a></code> and <code>ChineseColors$visual_colors()</code>. The default (<code>NULL</code>) detects when to display HTML and avoids opening a browser during CRAN checks.</li>
-<li>Infer RGB values from hex codes in <code><a href="../reference/get_colors.html">get_colors()</a></code> for palette entries outside the main dataset.</li>
-</ul></li>
+<strong>feat</strong>: Add <code>check_ci_env()</code>, <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">head()</a></code> for colour objects and a <code>browsable</code> option for colour previews.</li>
+<li>
+<strong>fix</strong>: Infer missing RGB values from hex codes in <code><a href="../reference/get_colors.html">get_colors()</a></code>.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="thisplot-030">thisplot 0.3.0<a class="anchor" aria-label="anchor" href="#thisplot-030"></a></h2>
 <ul><li>
-<strong>feat</strong>:
-<ul><li>
-<code><a href="../reference/get_colors.html">get_colors()</a></code>: New function to search for colors in the Chinese colors dataset and all available palettes. Supports searching by palette names, color names (pinyin or Chinese), numbers, or hex codes. Automatically reports which palette(s) contain the found colors.</li>
-<li>
-<code><a href="../reference/print.colors.html">print.colors()</a></code>: New print method for colors objects to display color information with ANSI color support in terminal.</li>
-<li>Updated Chinese color system with improved functionality.</li>
-</ul></li>
+<strong>feat</strong>: Search across palettes with <code><a href="../reference/get_colors.html">get_colors()</a></code> and print colour objects with ANSI colours.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="thisplot-020">thisplot 0.2.0<a class="anchor" aria-label="anchor" href="#thisplot-020"></a></h2>
 <ul><li>
-<strong>feat</strong>:
-<ul><li>Add <code><a href="../reference/ChineseColors.html">ChineseColors()</a></code> to look up traditional Chinese colours by Chinese name, pinyin, number, or hex code and create palettes and segmented colour maps.</li>
-<li>Add <code><a href="../reference/visual_colors.html">visual_colors()</a></code> for HTML swatches with optional names, RGB values, or hex codes.</li>
-<li>Add <code>get_chinese_palettes()</code> for palettes by colour category, including continuous variants.</li>
-</ul></li>
+<strong>feat</strong>: Add the <code>chinese_colors</code> dataset of 1,058 colours. Look up colours by name, pinyin, number or hex code with <code><a href="../reference/ChineseColors.html">ChineseColors()</a></code>.</li>
 <li>
-<strong>data</strong>:
-<ul><li>Add <code>chinese_colors</code>, a dataset of 1,058 traditional Chinese colours.</li>
-</ul></li>
-<li>
-<strong>docs</strong>:
-<ul><li>Document the traditional Chinese colour tools.</li>
-</ul></li>
+<strong>feat</strong>: Preview HTML swatches with <code><a href="../reference/visual_colors.html">visual_colors()</a></code> and build categorical or continuous palettes with <code>get_chinese_palettes()</code>.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="thisplot-010">thisplot 0.1.0<a class="anchor" aria-label="anchor" href="#thisplot-010"></a></h2>
-<ul><li>initial version</li>
+<ul><li>
+<strong>feat</strong>: Initial release.</li>
 </ul></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
