@@ -54,6 +54,7 @@ Suggests:
     proxyC,
     purrr,
     ragg,
+    RANN,
     scattermore,
     tidyr,
     venny

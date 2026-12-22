@@ -58,50 +58,58 @@ compute_velocity_on_grid <- function(
   }
   x_grid <- as_matrix(expand.grid(grs))
 
-  check_r("proxyC", install = FALSE, strict = TRUE, verbose = FALSE)
-  proxyc_dist <- thisutils::get_namespace_fun("proxyC", "dist")
-  d <- proxyc_dist(
-    x = thisutils::as_matrix(x_emb, return_sparse = TRUE),
-    y = thisutils::as_matrix(x_grid, return_sparse = TRUE),
-    method = "euclidean",
-    use_nan = TRUE
-  )
-  neighbors <- Matrix::t(
-    as_matrix(
-      apply(
-        d,
-        2,
-        function(x) {
-          order(x, decreasing = FALSE)[1:n_neighbors]
-        }
-      )
-    )
-  )
-  dists <- Matrix::t(
-    as_matrix(
-      apply(
-        d,
-        2,
-        function(x) {
-          x[order(x, decreasing = FALSE)[1:n_neighbors]]
-        }
-      )
-    )
-  )
+  n_neighbors <- as.integer(min(max(1L, n_neighbors), n_obs))
+  x_emb_mat <- as.matrix(x_emb)
+  storage.mode(x_emb_mat) <- "double"
+  v_emb_mat <- as.matrix(v_emb)
+  storage.mode(v_emb_mat) <- "double"
+  storage.mode(x_grid) <- "double"
 
-  weight <- stats::dnorm(
-    dists,
-    sd = mean(sapply(grs, function(g) g[2] - g[1])) * smooth
-  )
-  p_mass <- p_mass_v <- Matrix::rowSums(weight)
+  if (
+    requireNamespace("RANN", quietly = TRUE) &&
+      all(is.finite(x_emb_mat)) &&
+      all(is.finite(x_grid))
+  ) {
+    rann_nn2 <- thisutils::get_namespace_fun("RANN", "nn2")
+    nn <- rann_nn2(data = x_emb_mat, query = x_grid, k = n_neighbors)
+    neighbors <- nn$nn.idx
+    dists <- nn$nn.dists
+  } else {
+    check_r("proxyC", install = FALSE, strict = TRUE, verbose = FALSE)
+    proxyc_dist <- thisutils::get_namespace_fun("proxyC", "dist")
+    d <- as.matrix(proxyc_dist(
+      x = thisutils::as_matrix(x_emb_mat, return_sparse = TRUE),
+      y = thisutils::as_matrix(x_grid, return_sparse = TRUE),
+      method = "euclidean",
+      use_nan = TRUE
+    ))
+    n_grid <- nrow(x_grid)
+    neighbors <- matrix(0L, nrow = n_grid, ncol = n_neighbors)
+    dists <- matrix(0, nrow = n_grid, ncol = n_neighbors)
+    for (g_i in seq_len(n_grid)) {
+      col_d <- d[, g_i]
+      ord <- order(col_d, decreasing = FALSE)[seq_len(n_neighbors)]
+      neighbors[g_i, ] <- ord
+      dists[g_i, ] <- col_d[ord]
+    }
+  }
+
+  sd_w <- mean(vapply(grs, function(g) g[2] - g[1], numeric(1))) * smooth
+  if (!is.finite(sd_w) || sd_w <= 0) {
+    weight <- matrix(1, nrow = nrow(dists), ncol = ncol(dists))
+  } else {
+    weight <- stats::dnorm(dists, sd = sd_w)
+  }
+  p_mass <- p_mass_v <- rowSums(weight)
   p_mass_v[p_mass_v < 1] <- 1
 
-  neighbors_emb <- array(
-    v_emb[neighbors, seq_len(ncol(v_emb))],
-    dim = c(dim(neighbors), dim(v_emb)[2])
-  )
-  v_grid <- apply((neighbors_emb * c(weight)), c(1, 3), sum)
-  v_grid <- v_grid / p_mass_v
+  n_grid <- nrow(x_grid)
+  n_vdim <- ncol(v_emb_mat)
+  v_grid <- matrix(0, nrow = n_grid, ncol = n_vdim)
+  for (d_i in seq_len(n_vdim)) {
+    v_mat <- matrix(v_emb_mat[neighbors, d_i], nrow = n_grid, ncol = n_neighbors)
+    v_grid[, d_i] <- rowSums(v_mat * weight) / p_mass_v
+  }
 
   if (isTRUE(adjust_for_stream)) {
     x_grid <- matrix(
@@ -110,7 +118,7 @@ compute_velocity_on_grid <- function(
       byrow = TRUE
     )
     ns <- floor(sqrt(length(v_grid[, 1])))
-    v_grid <- reshape_rowmajor(Matrix::t(v_grid), c(2, ns, ns))
+    v_grid <- reshape_rowmajor(t(v_grid), c(2, ns, ns))
 
     mass <- sqrt(apply(v_grid**2, c(2, 3), sum))
     min_mass <- 10**(min_mass - 6) # default min_mass = 1e-5
@@ -121,14 +129,19 @@ compute_velocity_on_grid <- function(
       0.9
     cutoff <- reshape_rowmajor(mass, c(ns, ns)) < min_mass
 
-    length <- Matrix::t(apply(apply(abs(neighbors_emb), c(1, 3), mean), 1, sum))
-    length <- reshape_rowmajor(length, c(ns, ns))
+    abs_mean_sum <- numeric(n_grid)
+    for (d_i in seq_len(n_vdim)) {
+      v_mat <- matrix(abs(v_emb_mat[neighbors, d_i]), nrow = n_grid, ncol = n_neighbors)
+      abs_mean_sum <- abs_mean_sum + rowMeans(v_mat)
+    }
+    length <- reshape_rowmajor(matrix(abs_mean_sum, nrow = 1L), c(ns, ns))
     cutoff <- cutoff | length < stats::quantile(length, cutoff_perc / 100)
     v_grid[1, , ][cutoff] <- NA
   } else {
     min_mass <- min_mass * stats::quantile(p_mass, 0.99) / 100
-    x_grid <- x_grid[p_mass > min_mass, ]
-    v_grid <- v_grid[p_mass > min_mass, ]
+    keep_grid <- p_mass > min_mass
+    x_grid <- x_grid[keep_grid, , drop = FALSE]
+    v_grid <- v_grid[keep_grid, , drop = FALSE]
     if (!is.null(scale)) {
       v_grid <- v_grid * scale
     }
