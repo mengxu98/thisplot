@@ -267,7 +267,8 @@ StatSankeyFlow <- ggplot2::ggproto(
             dplyr::select(-n_next_x, -next_node, -next_x) |>
             dplyr::group_by_at(dplyr::vars(dplyr::everything(), -value)) |>
             dplyr::summarise(
-              freq = sum(value, na.rm = TRUE), ,
+              freq = sum(value, na.rm = TRUE),
+              ,
               .groups = "keep"
             ) |>
             dplyr::ungroup()

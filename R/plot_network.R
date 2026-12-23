@@ -155,7 +155,8 @@ plot_network <- function(
   )
   edge$.edge_key <- edge_key
   edge <- edge[
-    order(abs(edge[["..weight"]]), decreasing = TRUE), ,
+    order(abs(edge[["..weight"]]), decreasing = TRUE),
+    ,
     drop = FALSE
   ]
   edge <- edge[!duplicated(edge$.edge_key), , drop = FALSE]
@@ -205,10 +206,16 @@ plot_network <- function(
     node[["..y"]] <- as.numeric(node[[node_coord[2]]])
   } else {
     check_r("igraph", install = FALSE, strict = TRUE, verbose = FALSE)
-    graph_from_data_frame <- thisutils::get_namespace_fun("igraph", "graph_from_data_frame")
+    graph_from_data_frame <- thisutils::get_namespace_fun(
+      "igraph",
+      "graph_from_data_frame"
+    )
     layout_with_fr <- thisutils::get_namespace_fun("igraph", "layout_with_fr")
     layout_with_kk <- thisutils::get_namespace_fun("igraph", "layout_with_kk")
-    layout_in_circle <- thisutils::get_namespace_fun("igraph", "layout_in_circle")
+    layout_in_circle <- thisutils::get_namespace_fun(
+      "igraph",
+      "layout_in_circle"
+    )
     igraph_V <- thisutils::get_namespace_fun("igraph", "V")
 
     graph_edges <- data.frame(
@@ -218,7 +225,8 @@ plot_network <- function(
       stringsAsFactors = FALSE
     )
     graph_edges <- graph_edges[
-      is.na(graph_edges$weight) | graph_edges$weight != 0, ,
+      is.na(graph_edges$weight) | graph_edges$weight != 0,
+      ,
       drop = FALSE
     ]
     graph <- graph_from_data_frame(
@@ -229,7 +237,8 @@ plot_network <- function(
     if (!is.null(seed)) {
       withr::local_seed(seed)
     }
-    xy <- switch(layout,
+    xy <- switch(
+      layout,
       fr = layout_with_fr(graph),
       kk = layout_with_kk(graph),
       circle = layout_in_circle(graph)
@@ -437,7 +446,8 @@ plot_network <- function(
 
   if (!is.null(highlight) && length(highlight) > 0L) {
     highlight_df <- node[
-      node[["..name"]] %in% as.character(highlight), ,
+      node[["..name"]] %in% as.character(highlight),
+      ,
       drop = FALSE
     ]
     if (nrow(highlight_df) > 0L) {
@@ -480,7 +490,8 @@ plot_network <- function(
       ggplot2::scale_size_identity()
   }
 
-  theme_fun <- switch(theme_use,
+  theme_fun <- switch(
+    theme_use,
     theme_this = theme_this,
     theme_capped = theme_capped,
     theme_blank = theme_blank,

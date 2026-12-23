@@ -107,7 +107,11 @@ compute_velocity_on_grid <- function(
   n_vdim <- ncol(v_emb_mat)
   v_grid <- matrix(0, nrow = n_grid, ncol = n_vdim)
   for (d_i in seq_len(n_vdim)) {
-    v_mat <- matrix(v_emb_mat[neighbors, d_i], nrow = n_grid, ncol = n_neighbors)
+    v_mat <- matrix(
+      v_emb_mat[neighbors, d_i],
+      nrow = n_grid,
+      ncol = n_neighbors
+    )
     v_grid[, d_i] <- rowSums(v_mat * weight) / p_mass_v
   }
 
@@ -131,7 +135,11 @@ compute_velocity_on_grid <- function(
 
     abs_mean_sum <- numeric(n_grid)
     for (d_i in seq_len(n_vdim)) {
-      v_mat <- matrix(abs(v_emb_mat[neighbors, d_i]), nrow = n_grid, ncol = n_neighbors)
+      v_mat <- matrix(
+        abs(v_emb_mat[neighbors, d_i]),
+        nrow = n_grid,
+        ncol = n_neighbors
+      )
       abs_mean_sum <- abs_mean_sum + rowMeans(v_mat)
     }
     length <- reshape_rowmajor(matrix(abs_mean_sum, nrow = 1L), c(ns, ns))

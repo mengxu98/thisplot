@@ -358,7 +358,8 @@ plot_graph <- function(
       )
       if (!is.null(edge_highlight)) {
         edge_df_highlight <- edge_df[
-          edge_df[["edge_name"]] %in% edge_highlight, ,
+          edge_df[["edge_name"]] %in% edge_highlight,
+          ,
           drop = FALSE
         ]
         edge_layer <- c(
@@ -407,7 +408,8 @@ plot_graph <- function(
       )
       if (!is.null(edge_highlight)) {
         edge_df_highlight <- edge_df[
-          edge_df[["edge_name"]] %in% edge_highlight, ,
+          edge_df[["edge_name"]] %in% edge_highlight,
+          ,
           drop = FALSE
         ]
         edge_layer <- c(
@@ -518,7 +520,8 @@ plot_graph <- function(
         )
         if (!is.null(transition_highlight)) {
           trans_df_highlight <- trans_df[
-            trans_df[["trans_name"]] %in% transition_highlight, ,
+            trans_df[["trans_name"]] %in% transition_highlight,
+            ,
             drop = FALSE
           ]
           trans_layer <- c(
@@ -575,7 +578,8 @@ plot_graph <- function(
         )
         if (!is.null(edge_highlight)) {
           trans_df_highlight <- trans_df[
-            trans_df[["trans_name"]] %in% transition_highlight, ,
+            trans_df[["trans_name"]] %in% transition_highlight,
+            ,
             drop = FALSE
           ]
           trans_layer <- c(
@@ -650,7 +654,8 @@ plot_graph <- function(
   )
   if (!is.null(node_highlight)) {
     node_highlight <- node[
-      node[["node_name"]] %in% node_highlight, ,
+      node[["node_name"]] %in% node_highlight,
+      ,
       drop = FALSE
     ]
     node_layer <- c(

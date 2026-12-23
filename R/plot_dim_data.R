@@ -263,7 +263,8 @@ plot_dim_data <- function(
   colors <- colors[group_levels]
 
   plot_data <- plot_data[
-    order(plot_data[[".plot_group"]], plot_data[[".plot_split"]]), ,
+    order(plot_data[[".plot_group"]], plot_data[[".plot_split"]]),
+    ,
     drop = FALSE
   ]
 

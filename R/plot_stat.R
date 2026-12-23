@@ -979,7 +979,8 @@ plot_stat <- function(
             }
             colnames(y_total) <- c("group", "y_max")
             y_total <- y_total[
-              y_total[["group"]] %in% group_levels, ,
+              y_total[["group"]] %in% group_levels,
+              ,
               drop = FALSE
             ]
             y_max_global <- max(y_total[["y_max"]], na.rm = TRUE)
@@ -1002,7 +1003,12 @@ plot_stat <- function(
               })
             )
             if (!is.null(path_df) && nrow(path_df) > 0) {
-              check_r("geomtextpath", install = FALSE, strict = TRUE, verbose = FALSE)
+              check_r(
+                "geomtextpath",
+                install = FALSE,
+                strict = TRUE,
+                verbose = FALSE
+              )
               geom_textpath <- thisutils::get_namespace_fun(
                 "geomtextpath",
                 "geom_textpath"
@@ -1384,7 +1390,8 @@ plot_stat <- function(
           )
         }
         dat_use <- dat_use[
-          sapply(dat_use[["intersection"]], length) > 0, ,
+          sapply(dat_use[["intersection"]], length) > 0,
+          ,
           drop = FALSE
         ]
         p <- ggplot(
@@ -1419,7 +1426,10 @@ plot_stat <- function(
           ) +
           {
             check_r("ggupset", install = FALSE, strict = TRUE, verbose = FALSE)
-            scale_x_upset <- thisutils::get_namespace_fun("ggupset", "scale_x_upset")
+            scale_x_upset <- thisutils::get_namespace_fun(
+              "ggupset",
+              "scale_x_upset"
+            )
             scale_x_upset(sets = stat.by, n_intersections = 20)
           } +
           scale_fill_gradientn(
@@ -1430,7 +1440,10 @@ plot_stat <- function(
             panel.grid.major = grid_major_element
           ) +
           {
-            theme_combmatrix <- thisutils::get_namespace_fun("ggupset", "theme_combmatrix")
+            theme_combmatrix <- thisutils::get_namespace_fun(
+              "ggupset",
+              "theme_combmatrix"
+            )
             theme_combmatrix(
               combmatrix.label.text = element_text(size = 12, color = "black"),
               combmatrix.label.extra_spacing = 6
@@ -1709,14 +1722,16 @@ stat_value_plot <- function(
   ) {
     selected_keys <- unique(stat_value_key(selected, c(facet, label)))
     df <- df[
-      stat_value_key(df, c(facet, label)) %in% selected_keys, ,
+      stat_value_key(df, c(facet, label)) %in% selected_keys,
+      ,
       drop = FALSE
     ]
   } else {
     df <- selected
   }
   df <- df[
-    order(df[[".stat_value_rank"]], decreasing = TRUE, na.last = NA), ,
+    order(df[[".stat_value_rank"]], decreasing = TRUE, na.last = NA),
+    ,
     drop = FALSE
   ]
 

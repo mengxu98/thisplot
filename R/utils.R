@@ -363,14 +363,20 @@ build_patchwork <- function(
   axes <- x$layout$axes %||% default_layout$axes
   if (axes %in% c("collect", "collect_x", "collect_y")) {
     collect_axes_fun <- get_namespace_fun("patchwork", "collect_axes")
-    if (axes != "collect_y") gt_new <- collect_axes_fun(gt_new, "x")
+    if (axes != "collect_y") {
+      gt_new <- collect_axes_fun(gt_new, "x")
+    }
     if (axes != "collect_x") gt_new <- collect_axes_fun(gt_new, "y")
   }
   titles <- x$layout$axis_titles %||% default_layout$axis_titles
   if (titles %in% c("collect", "collect_x", "collect_y")) {
     collect_titles_fun <- get_namespace_fun("patchwork", "collect_axis_titles")
-    if (titles != "collect_y") gt_new <- collect_titles_fun(gt_new, "x", merge = TRUE)
-    if (titles != "collect_x") gt_new <- collect_titles_fun(gt_new, "y", merge = TRUE)
+    if (titles != "collect_y") {
+      gt_new <- collect_titles_fun(gt_new, "x", merge = TRUE)
+    }
+    if (titles != "collect_x") {
+      gt_new <- collect_titles_fun(gt_new, "y", merge = TRUE)
+    }
   }
   gt_new <- gtable::gtable_add_grob(
     gt_new,
