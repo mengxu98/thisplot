@@ -47,7 +47,9 @@ invert_svg <- function(
 
   if (!is.null(color_map)) {
     color_map <- normalize_svg_map(color_map)
-    if (missing(default_fill)) default_fill <- NULL
+    if (missing(default_fill)) {
+      default_fill <- NULL
+    }
     if (missing(invert_raster)) invert_raster <- FALSE
   }
 
@@ -110,14 +112,26 @@ svg_hex <- function(x) {
 }
 
 normalize_svg_map <- function(color_map) {
-  if (!is.character(color_map) || !length(color_map) ||
+  if (
+    !is.character(color_map) ||
+      !length(color_map) ||
       is.null(names(color_map)) ||
-      !all(grepl("^#([a-fA-F0-9]{3}|[a-fA-F0-9]{6})$", c(names(color_map), color_map)))) {
-    log_message("{.arg color_map} must be a named character vector of #RGB or #RRGGBB colours", message_type = "error")
+      !all(grepl(
+        "^#([a-fA-F0-9]{3}|[a-fA-F0-9]{6})$",
+        c(names(color_map), color_map)
+      ))
+  ) {
+    log_message(
+      "{.arg color_map} must be a named character vector of #RGB or #RRGGBB colours",
+      message_type = "error"
+    )
   }
   keys <- svg_hex(names(color_map))
   if (anyDuplicated(keys)) {
-    log_message("{.arg color_map} contains duplicate source colours", message_type = "error")
+    log_message(
+      "{.arg color_map} contains duplicate source colours",
+      message_type = "error"
+    )
   }
   stats::setNames(svg_hex(color_map), keys)
 }
@@ -130,12 +144,18 @@ map_svg_colour <- function(one, color_map) {
     channels <- components[1:3]
     values <- as.numeric(sub("%$", "", channels))
     values <- values / ifelse(endsWith(channels, "%"), 100, 255)
-    if (anyNA(values) || any(values > 1)) return(one)
+    if (anyNA(values) || any(values > 1)) {
+      return(one)
+    }
     key <- tolower(grDevices::rgb(values[1], values[2], values[3]))
   }
   replacement <- unname(color_map[key])
-  if (is.na(replacement)) return(one)
-  if (startsWith(one, "#") || length(components) == 3L) return(replacement)
+  if (is.na(replacement)) {
+    return(one)
+  }
+  if (startsWith(one, "#") || length(components) == 3L) {
+    return(replacement)
+  }
   channels <- grDevices::col2rgb(replacement)
   paste0("rgba(", paste(c(channels, components[4L]), collapse = ", "), ")")
 }
@@ -154,7 +174,9 @@ invert_svg_colour <- function(svg, color_map = NULL) {
       vapply(
         regmatches(text, matches)[[1]],
         function(one) {
-          if (!is.null(color_map)) return(map_svg_colour(one, color_map))
+          if (!is.null(color_map)) {
+            return(map_svg_colour(one, color_map))
+          }
           if (substring(one, 1L, 1L) == "#") {
             invert_hex(one)
           } else {

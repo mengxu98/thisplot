@@ -48,6 +48,6 @@ invert_pixels <- function(image) {
     return(1 - image)
   }
   channels <- seq_len(if (dim(image)[3L] > 2L) 3L else 1L)
-  image[, , channels] <- 1 - image[, , channels]
+  image[,, channels] <- 1 - image[,, channels]
   image
 }

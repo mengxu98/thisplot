@@ -58,7 +58,8 @@ invert_figures <- function(
       paste0(sub("\\.[^.]+$", "", basename(file)), suffix, ".", extension)
     )
     result <- tryCatch(
-      switch(extension,
+      switch(
+        extension,
         svg = invert_svg(file, output = dark, quiet = TRUE),
         png = invert_png(file, output = dark, quiet = TRUE),
         NULL

@@ -337,10 +337,21 @@ heatmap_rendersize <- function(
 #'
 #' @export
 cluster_within_group2 <- function(mat, factor) {
-  check_r(c("ComplexHeatmap", "dendextend", "proxyC"), install = FALSE, strict = TRUE, verbose = FALSE)
+  check_r(
+    c("ComplexHeatmap", "dendextend", "proxyC"),
+    install = FALSE,
+    strict = TRUE,
+    verbose = FALSE
+  )
   proxyc_dist <- thisutils::get_namespace_fun("proxyC", "dist")
-  set_order_dendrogram <- thisutils::get_namespace_fun("dendextend", "order.dendrogram<-")
-  merge_dendrogram <- thisutils::get_namespace_fun("ComplexHeatmap", "merge_dendrogram")
+  set_order_dendrogram <- thisutils::get_namespace_fun(
+    "dendextend",
+    "order.dendrogram<-"
+  )
+  merge_dendrogram <- thisutils::get_namespace_fun(
+    "ComplexHeatmap",
+    "merge_dendrogram"
+  )
 
   if (!is.factor(factor)) {
     factor <- factor(factor, levels = unique(factor))
