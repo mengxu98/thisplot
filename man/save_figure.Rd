@@ -17,7 +17,9 @@ save_figure(
   bg = "white",
   png_device = c("auto", "ragg", "cairo"),
   overwrite = TRUE,
-  verbose = FALSE
+  verbose = FALSE,
+  check_fonts = FALSE,
+  allow_math_fonts = TRUE
 )
 }
 \arguments{
@@ -61,6 +63,14 @@ or \code{"cairo"}.}
 
 \item{verbose}{Logical; whether to print written file paths. Default is
 \code{FALSE}.}
+
+\item{check_fonts}{Logical; whether to verify that the exported PDF embeds
+authentic Arial fonts via \code{\link[=verify_pdf_fonts]{verify_pdf_fonts()}}. Raises an error if \code{"pdf"}
+is not in \code{formats}, \code{pdffonts} is unavailable (\code{"unchecked"}), or
+non-Arial fallback fonts are detected (\code{"failed"}). Default is \code{FALSE}.}
+
+\item{allow_math_fonts}{Logical; forwarded to \code{\link[=verify_pdf_fonts]{verify_pdf_fonts()}} as
+\code{allow_math} when \code{check_fonts = TRUE}. Default is \code{TRUE}.}
 }
 \value{
 Invisibly returns a named character vector of written file paths

@@ -598,7 +598,11 @@ theme_capped <- function(
 #'   Default is `1`.
 #' @param arrow_length Length of the coordinate arrow heads in `"snpc"`.
 #'   Default is `0.025`.
+#' @param arrow_type Arrow head style passed to [grid::arrow()]: `"closed"`
+#'   (default) or `"open"`.
 #' @param line_color Colour of the coordinate axes. Default is `"black"`.
+#' @param label_color Colour of the axis labels (`xlab`, `ylab`). Defaults to
+#'   `line_color` when `NULL`.
 #' @param ... Additional parameters to other functions.
 #' @return A list containing ggplot2 theme objects and annotation objects.
 #' If `add_coord` is `TRUE`, returns a list with coordinate arrows;
@@ -620,9 +624,13 @@ theme_blank <- function(
   lab_size = 12,
   lwd = 1,
   arrow_length = 0.025,
+  arrow_type = c("closed", "open"),
   line_color = "black",
+  label_color = NULL,
   ...
 ) {
+  arrow_type <- match.arg(arrow_type)
+  label_col <- label_color %||% line_color
   args1 <- list(
     panel.border = element_blank(),
     panel.grid = element_blank(),
@@ -668,11 +676,13 @@ theme_blank <- function(
     coord_gp <- grid::gpar(
       lwd = lwd,
       col = line_color,
+      fill = line_color,
       lineend = "square"
     )
     coord_arrow <- grid::arrow(
       angle = 25,
-      length = grid::unit(arrow_length, "snpc")
+      length = grid::unit(arrow_length, "snpc"),
+      type = arrow_type
     )
     g <- grid::grobTree(
       grid::gList(
@@ -688,7 +698,7 @@ theme_blank <- function(
           y = grid::unit(-4, "pt"),
           vjust = 1,
           hjust = 0,
-          gp = grid::gpar(fontsize = lab_size, col = line_color)
+          gp = grid::gpar(fontsize = lab_size, col = label_col)
         ),
         grid::linesGrob(
           x = grid::unit(c(0, 0), "snpc"),
@@ -703,7 +713,7 @@ theme_blank <- function(
           vjust = 0,
           hjust = 0,
           rot = 90,
-          gp = grid::gpar(fontsize = lab_size, col = line_color)
+          gp = grid::gpar(fontsize = lab_size, col = label_col)
         )
       )
     )

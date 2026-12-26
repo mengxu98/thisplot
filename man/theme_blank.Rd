@@ -13,7 +13,9 @@ theme_blank(
   lab_size = 12,
   lwd = 1,
   arrow_length = 0.025,
+  arrow_type = c("closed", "open"),
   line_color = "black",
+  label_color = NULL,
   ...
 )
 }
@@ -39,7 +41,13 @@ Default is \code{1}.}
 \item{arrow_length}{Length of the coordinate arrow heads in \code{"snpc"}.
 Default is \code{0.025}.}
 
+\item{arrow_type}{Arrow head style passed to \code{\link[grid:arrow]{grid::arrow()}}: \code{"closed"}
+(default) or \code{"open"}.}
+
 \item{line_color}{Colour of the coordinate axes. Default is \code{"black"}.}
+
+\item{label_color}{Colour of the axis labels (\code{xlab}, \code{ylab}). Defaults to
+\code{line_color} when \code{NULL}.}
 
 \item{...}{Additional parameters to other functions.}
 }
