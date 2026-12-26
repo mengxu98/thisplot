@@ -367,6 +367,12 @@ apply_raster_family <- function(plot, family) {
 #'   `TRUE`.
 #' @param verbose Logical; whether to print written file paths. Default is
 #'   `FALSE`.
+#' @param check_fonts Logical; whether to verify that the exported PDF embeds
+#'   authentic Arial fonts via [verify_pdf_fonts()]. Raises an error if `"pdf"`
+#'   is not in `formats`, `pdffonts` is unavailable (`"unchecked"`), or
+#'   non-Arial fallback fonts are detected (`"failed"`). Default is `FALSE`.
+#' @param allow_math_fonts Logical; forwarded to [verify_pdf_fonts()] as
+#'   `allow_math` when `check_fonts = TRUE`. Default is `TRUE`.
 #'
 #' @return Invisibly returns a named character vector of written file paths
 #'   keyed by format.
@@ -401,7 +407,9 @@ save_figure <- function(
   bg = "white",
   png_device = c("auto", "ragg", "cairo"),
   overwrite = TRUE,
-  verbose = FALSE
+  verbose = FALSE,
+  check_fonts = FALSE,
+  allow_math_fonts = TRUE
 ) {
   if (
     !is.character(filename) ||
@@ -621,5 +629,130 @@ save_figure <- function(
     )
   }
 
+  if (isTRUE(check_fonts)) {
+    if (!"pdf" %in% names(written)) {
+      thisutils::log_message(
+        "PDF font audit unchecked: {.val pdf} was not included in {.arg formats}",
+        message_type = "error"
+      )
+    }
+    audit <- verify_pdf_fonts(written[["pdf"]], allow_math = allow_math_fonts)
+    if (!isTRUE(audit$ok)) {
+      thisutils::log_message(
+        "PDF font audit {.val {audit$status}} for {.file {written[['pdf']]}}: {audit$reason}",
+        message_type = "error"
+      )
+    }
+  }
+
   invisible(written)
+}
+
+#' @title Verify embedded fonts in an exported PDF
+#'
+#' @description
+#' Inspect fonts embedded in a PDF file using the external `pdffonts` CLI
+#' (from Poppler) to check for authentic Arial embedding and catch unintended
+#' fallback fonts. Mirrors `verify_pdf_fonts()` in `py-thisplot`.
+#'
+#' @md
+#' @param pdf_path Path to a PDF file.
+#' @param allow_math Logical; whether standard math fonts (STIX, Computer
+#'   Modern, Latin Modern) are permitted alongside Arial. Default is `TRUE`.
+#'
+#' @return A list with elements `status` (`"passed"`, `"failed"`, or
+#'   `"unchecked"`), `ok`, `skipped`, `reason`, `has_arial`, `fonts`, and
+#'   `non_arial`.
+#'
+#' @export
+verify_pdf_fonts <- function(pdf_path, allow_math = TRUE) {
+  if (
+    !is.character(pdf_path) ||
+      length(pdf_path) != 1L ||
+      is.na(pdf_path) ||
+      !nzchar(pdf_path)
+  ) {
+    thisutils::log_message(
+      "{.arg pdf_path} must be a non-empty character string",
+      message_type = "error"
+    )
+  }
+  exe <- Sys.which("pdffonts")
+  if (!nzchar(exe)) {
+    return(list(
+      status = "unchecked",
+      ok = FALSE,
+      skipped = TRUE,
+      reason = "pdffonts not installed; PDF font compliance was not checked",
+      has_arial = FALSE,
+      fonts = character(0),
+      non_arial = character(0)
+    ))
+  }
+  if (!file.exists(pdf_path)) {
+    thisutils::log_message(
+      "PDF file does not exist: {.file {pdf_path}}",
+      message_type = "error"
+    )
+  }
+  out <- system2(exe, args = shQuote(pdf_path), stdout = TRUE, stderr = TRUE)
+  status_code <- attr(out, "status")
+  if (!is.null(status_code) && status_code != 0L) {
+    thisutils::log_message(
+      "pdffonts failed on {.file {pdf_path}}: {paste(out, collapse = ' ')}",
+      message_type = "error"
+    )
+  }
+  lines <- if (length(out) > 2L) out[-c(1L, 2L)] else character(0)
+  fonts <- vapply(
+    lines,
+    function(ln) {
+      parts <- strsplit(trimws(ln), "\\s+")[[1L]]
+      if (length(parts) >= 1L) parts[[1L]] else ""
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
+  fonts <- fonts[nzchar(fonts)]
+
+  math_pattern <- "stix|cmr|cmmi|cmsy|cmex|latinmodern|lmmath"
+  has_arial <- any(grepl("arial", fonts, ignore.case = TRUE))
+  is_allowed <- grepl("arial", fonts, ignore.case = TRUE) |
+    (isTRUE(allow_math) & grepl(math_pattern, fonts, ignore.case = TRUE))
+  non_arial <- fonts[!is_allowed]
+
+  if (length(non_arial) > 0L) {
+    return(list(
+      status = "failed",
+      ok = FALSE,
+      skipped = FALSE,
+      reason = paste0(
+        "Non-Arial or fallback fonts detected: ",
+        paste(non_arial, collapse = ", ")
+      ),
+      has_arial = has_arial,
+      fonts = fonts,
+      non_arial = non_arial
+    ))
+  }
+  if (length(fonts) > 0L && !has_arial) {
+    return(list(
+      status = "failed",
+      ok = FALSE,
+      skipped = FALSE,
+      reason = "No embedded Arial font detected in PDF",
+      has_arial = FALSE,
+      fonts = fonts,
+      non_arial = character(0)
+    ))
+  }
+  list(
+    status = "passed",
+    ok = TRUE,
+    skipped = FALSE,
+    reason = "",
+    has_arial = has_arial,
+    fonts = fonts,
+    non_arial = character(0)
+  )
 }

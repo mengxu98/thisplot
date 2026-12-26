@@ -157,6 +157,7 @@ reference:
   - plot_autosize
   - save_figure
   - style_patchwork
+  - verify_pdf_fonts
 
 - subtitle: "Plot optimization"
 - contents:
