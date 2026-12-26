@@ -76,7 +76,9 @@ physical dimensions from <code>attr(plot, "size")</code> when produced by
 <span>  bg <span class="op">=</span> <span class="st">"white"</span>,</span>
 <span>  png_device <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"ragg"</span>, <span class="st">"cairo"</span><span class="op">)</span>,</span>
 <span>  overwrite <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  check_fonts <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  allow_math_fonts <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -147,6 +149,18 @@ or <code>"cairo"</code>.</p></dd>
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Logical; whether to print written file paths. Default is
 <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-check-fonts">check_fonts<a class="anchor" aria-label="anchor" href="#arg-check-fonts"></a></dt>
+<dd><p>Logical; whether to verify that the exported PDF embeds
+authentic Arial fonts via <code><a href="verify_pdf_fonts.html">verify_pdf_fonts()</a></code>. Raises an error if <code>"pdf"</code>
+is not in <code>formats</code>, <code>pdffonts</code> is unavailable (<code>"unchecked"</code>), or
+non-Arial fallback fonts are detected (<code>"failed"</code>). Default is <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-allow-math-fonts">allow_math_fonts<a class="anchor" aria-label="anchor" href="#arg-allow-math-fonts"></a></dt>
+<dd><p>Logical; forwarded to <code><a href="verify_pdf_fonts.html">verify_pdf_fonts()</a></code> as
+<code>allow_math</code> when <code>check_fonts = TRUE</code>. Default is <code>TRUE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

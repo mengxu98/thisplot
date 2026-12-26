@@ -57,7 +57,9 @@ It can optionally add coordinate axes in the plot.</p>
 <span>  lab_size <span class="op">=</span> <span class="fl">12</span>,</span>
 <span>  lwd <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  arrow_length <span class="op">=</span> <span class="fl">0.025</span>,</span>
+<span>  arrow_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"closed"</span>, <span class="st">"open"</span><span class="op">)</span>,</span>
 <span>  line_color <span class="op">=</span> <span class="st">"black"</span>,</span>
+<span>  label_color <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -103,8 +105,18 @@ Default is <code>1</code>.</p></dd>
 Default is <code>0.025</code>.</p></dd>
 
 
+<dt id="arg-arrow-type">arrow_type<a class="anchor" aria-label="anchor" href="#arg-arrow-type"></a></dt>
+<dd><p>Arrow head style passed to <code><a href="https://rdrr.io/r/grid/arrow.html" class="external-link">grid::arrow()</a></code>: <code>"closed"</code>
+(default) or <code>"open"</code>.</p></dd>
+
+
 <dt id="arg-line-color">line_color<a class="anchor" aria-label="anchor" href="#arg-line-color"></a></dt>
 <dd><p>Colour of the coordinate axes. Default is <code>"black"</code>.</p></dd>
+
+
+<dt id="arg-label-color">label_color<a class="anchor" aria-label="anchor" href="#arg-label-color"></a></dt>
+<dd><p>Colour of the axis labels (<code>xlab</code>, <code>ylab</code>). Defaults to
+<code>line_color</code> when <code>NULL</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
