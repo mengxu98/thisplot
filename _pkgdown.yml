@@ -151,8 +151,13 @@ reference:
 - subtitle: "Panel and layout control"
 - contents:
   - adjust_layout
+  - assemble_pdf_figure
+  - crop_pdf_tight
+  - layout_equal_height_row
+  - measure_pdf_dims
   - panel_fix
   - panel_fix_overall
+  - pdf_panel
   - plot_autocompose
   - plot_autosize
   - save_figure
