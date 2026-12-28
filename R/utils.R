@@ -30,7 +30,7 @@ get_vars <- function(
       lapply(p$layers, function(x) as.character(x$mapping))
     ),
     unlist(
-      lapply(p$layers, function(x) names(p$layers[[1]]$aes_params))
+      lapply(p$layers, function(x) names(x$aes_params))
     ),
     names(
       p$facet$params$facets
@@ -678,4 +678,129 @@ add_grob <- function(
 to_percent <- function(x) {
   normalized <- if (sum(x) == 0) 0 * x else x / sum(x)
   100 * round(normalized, 3)
+}
+
+#' @title Combine a list of plots with patchwork
+#'
+#' @md
+#' @param plots A list of ggplot or patchwork objects.
+#' @param combine Logical; when `TRUE`, combine multiple plots via
+#'   [patchwork::wrap_plots()]. Default is `TRUE`.
+#' @param nrow Number of rows in the combined layout.
+#' @param ncol Number of columns in the combined layout.
+#' @param byrow Logical; fill panels by row when `TRUE`. Default is `TRUE`.
+#'
+#' @return A single plot/patchwork object when `combine = TRUE`, otherwise
+#'   `plots` unchanged.
+#' @export
+combine_plot_list <- function(
+  plots,
+  combine = TRUE,
+  nrow = NULL,
+  ncol = NULL,
+  byrow = TRUE
+) {
+  if (!isTRUE(combine)) {
+    return(plots)
+  }
+  if (length(plots) == 0L) {
+    return(NULL)
+  }
+  if (length(plots) > 1L) {
+    return(patchwork::wrap_plots(
+      plotlist = plots,
+      nrow = nrow,
+      ncol = ncol,
+      byrow = byrow
+    ))
+  }
+  plots[[1L]]
+}
+
+#' @title Halve panel border linewidth for unclipped coordinates
+#'
+#' @md
+#' @param p A `ggplot` object.
+#'
+#' @return The `ggplot` object with halved `panel.border` linewidth when set.
+#' @export
+adjust_unclipped_border <- function(p) {
+  frame <- p$theme$panel.border
+  if (inherits(frame, "element_rect") && !is.null(frame$linewidth)) {
+    p <- p +
+      ggplot2::theme(
+        panel.border = ggplot2::element_rect(linewidth = frame$linewidth / 2)
+      )
+  }
+  p
+}
+
+#' @title Create a standardized framed colorbar guide
+#'
+#' @md
+#' @param ... Arguments passed to [ggplot2::guide_colorbar()].
+#' @param theme Optional additional [ggplot2::theme()] overrides for the guide.
+#' @param horizontal Logical; use horizontal key dimensions when `TRUE`.
+#'   Default is `FALSE`.
+#' @param width Optional colorbar width as a [grid::unit()] or numeric value in
+#'   millimetres. Defaults to `36` mm when `horizontal = TRUE`.
+#' @param height Optional colorbar height as a [grid::unit()] or numeric value
+#'   in millimetres. Defaults to `4` mm when `horizontal = TRUE`.
+#' @param frame_colour Border and tick colour. Default is `"grey55"`.
+#' @param frame_linewidth Border and tick linewidth in mm. Default is `0.25`.
+#'
+#' @return A `guide_colorbar` object.
+#' @export
+plot_colorbar <- function(
+  ...,
+  theme = NULL,
+  horizontal = FALSE,
+  width = NULL,
+  height = NULL,
+  frame_colour = "grey55",
+  frame_linewidth = 0.25
+) {
+  to_unit_mm <- function(val) {
+    if (grid::is.unit(val)) {
+      return(val)
+    }
+    grid::unit(as.numeric(val), "mm")
+  }
+
+  style <- ggplot2::theme(
+    legend.key.size = grid::unit(4, "mm"),
+    legend.frame = ggplot2::element_rect(
+      colour = frame_colour,
+      fill = NA,
+      linewidth = frame_linewidth
+    ),
+    legend.ticks = ggplot2::element_line(
+      colour = frame_colour,
+      linewidth = frame_linewidth
+    ),
+    legend.ticks.length = grid::unit(0.8, "mm")
+  )
+  if (isTRUE(horizontal)) {
+    style <- style +
+      ggplot2::theme(
+        legend.key.width = if (is.null(width)) {
+          grid::unit(36, "mm")
+        } else {
+          to_unit_mm(width)
+        },
+        legend.key.height = if (is.null(height)) {
+          grid::unit(4, "mm")
+        } else {
+          to_unit_mm(height)
+        }
+      )
+  } else {
+    if (!is.null(width)) {
+      style <- style + ggplot2::theme(legend.key.width = to_unit_mm(width))
+    }
+    if (!is.null(height)) {
+      style <- style + ggplot2::theme(legend.key.height = to_unit_mm(height))
+    }
+  }
+  ggplot2::guide_colorbar(..., theme = style + theme)
 }
