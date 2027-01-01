@@ -1,3 +1,9 @@
+# thisplot (development version)
+
+* **fix**:
+  * Apply the same linewidth range to fixed and magnitude colours in
+    `streamline_layers()` and avoid drawing a second foreground arrow.
+
 # thisplot 0.4.7
 
 * **feat**:

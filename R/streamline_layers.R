@@ -14,8 +14,9 @@
 #' @param min.L Numeric minimum streamline length. Default `1`.
 #' @param res Numeric streamline resolution. Default `1`.
 #' @param n Numeric streamline density. Default `15`.
-#' @param linewidth Numeric foreground line widths. Fixed colours use the maximum
-#'   value; magnitude colours map streamline steps to the supplied range.
+#' @param linewidth Numeric foreground line widths. Streamline steps map to
+#'   the supplied range for both fixed and magnitude colours. Supply a single
+#'   value for constant width.
 #'   Default `c(0, 0.8)`.
 #' @param alpha Numeric transparency of the background and foreground lines.
 #'   Default `1`. Arrow-only layers retain their own opacity.
@@ -27,8 +28,8 @@
 #' @param arrow.color Arrow colour. Default `"black"`.
 #' @param arrow.angle Numeric arrow angle in degrees. Default `20`.
 #' @param legend.title Colour legend title. Default `"Velocity"`.
-#' @return A list of three ggplot2 layers, followed by colour and linewidth scales
-#'   when `color` is `NULL`. Add the list to a ggplot with `+`.
+#' @return A list of three ggplot2 layers, a colour scale when `color` is
+#'   `NULL`, and a linewidth scale. Add the list to a ggplot with `+`.
 #' @seealso [compute_velocity_on_grid()]
 #' @export
 streamline_layers <- function(
@@ -102,43 +103,23 @@ streamline_layers <- function(
       )
     )
   )
-  if (!is.null(color)) {
-    foreground <- do.call(
-      geom_streamline,
-      c(
-        common,
-        list(
-          linewidth = max(linewidth, na.rm = TRUE),
-          color = color,
-          alpha = alpha,
-          arrow.type = "closed",
-          arrow.angle = arrow.angle
-        )
-      )
-    )
-  } else {
-    magnitude <- common
-    magnitude$mapping <- ggplot2::aes(
-      x = x,
-      y = y,
-      dx = .data$u,
-      dy = .data$v,
-      linewidth = ggplot2::after_stat(.data$step),
-      color = sqrt(
+  line <- common
+  line$mapping$linewidth <- ggplot2::aes(
+    linewidth = ggplot2::after_stat(.data$step)
+  )$linewidth
+  if (is.null(color)) {
+    line$mapping$colour <- ggplot2::aes(
+      colour = sqrt(
         ggplot2::after_stat(.data$dx)^2 + ggplot2::after_stat(.data$dy)^2
       )
-    )
-    foreground <- do.call(
-      geom_streamline,
-      c(
-        magnitude,
-        list(
-          alpha = alpha,
-          arrow = NULL
-        )
-      )
-    )
+    )$colour
+  } else {
+    line$color <- color
   }
+  foreground <- do.call(
+    geom_streamline,
+    c(line, list(alpha = alpha, arrow = NULL))
+  )
   arrows <- do.call(
     geom_streamline,
     c(
@@ -165,10 +146,12 @@ streamline_layers <- function(
             title.hjust = 0,
             order = 1
           )
-        ),
-        ggplot2::scale_linewidth(range = range(linewidth), guide = "none")
+        )
       )
     )
   }
-  layers
+  c(
+    layers,
+    list(ggplot2::scale_linewidth(range = range(linewidth), guide = "none"))
+  )
 }

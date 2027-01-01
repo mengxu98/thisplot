@@ -40,8 +40,9 @@ vector components. Missing grid values are replaced with zero for drawing.}
 
 \item{n}{Numeric streamline density. Default \code{15}.}
 
-\item{linewidth}{Numeric foreground line widths. Fixed colours use the maximum
-value; magnitude colours map streamline steps to the supplied range.
+\item{linewidth}{Numeric foreground line widths. Streamline steps map to
+the supplied range for both fixed and magnitude colours. Supply a single
+value for constant width.
 Default \code{c(0, 0.8)}.}
 
 \item{alpha}{Numeric transparency of the background and foreground lines.
@@ -63,8 +64,8 @@ is \code{NULL}. Defaults are \code{"RdYlBu"} and \code{NULL}.}
 \item{legend.title}{Colour legend title. Default \code{"Velocity"}.}
 }
 \value{
-A list of three ggplot2 layers, followed by colour and linewidth scales
-when \code{color} is \code{NULL}. Add the list to a ggplot with \code{+}.
+A list of three ggplot2 layers, a colour scale when \code{color} is
+\code{NULL}, and a linewidth scale. Add the list to a ggplot with \code{+}.
 }
 \description{
 Draw streamlines and arrows from a regular two-dimensional vector grid.
